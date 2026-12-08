@@ -15,10 +15,10 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
 <!-- Lucide Icons -->
-<script src="https://unpkg.com/lucide@1.88.0/dist/umd/lucide.min.js"></script>
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <!-- Tailwind Configuration & Custom Editorial Tokens -->
 <script>
-    tailwind.config = {
+    if (window.tailwind) tailwind.config = {
       theme: {
         extend: {
           colors: {
@@ -236,6 +236,16 @@
     @media (max-width: 640px) { .law-arrow { transform: rotate(90deg); margin: 0 auto; } .law-chip { flex-basis: 100%; } }
     @media print { details.more > summary { display: none; } details.banner-more > summary { display: block; } .summary-hint { display: none; } }
 
+    /* Glossary tooltips */
+    .term { border-bottom: 1px dashed #1E6B7B; cursor: help; white-space: nowrap; }
+    .term::after { content: 'i'; display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; margin-left: 2px; border-radius: 9999px; background: rgba(30, 107, 123, 0.14); color: #1E6B7B; font: 700 9px/1 "Inter", sans-serif; font-style: italic; vertical-align: 0.35em; }
+    :is(.bg-ocean, .bg-sage, .bg-kelp, .bg-oceanLight, .text-white) .term { border-bottom-color: rgba(255,255,255,0.6); }
+    :is(.bg-ocean, .bg-sage, .bg-kelp, .bg-oceanLight, .text-white) .term::after { background: rgba(255,255,255,0.22); color: #FFFFFF; }
+    #term-tip { position: fixed; z-index: 60; max-width: 260px; padding: 10px 12px; border-radius: 10px; background: #143642; color: #FFFFFF; font-size: 12px; line-height: 1.6; box-shadow: 0 10px 30px -8px rgba(20,54,66,0.4); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity 0.15s, transform 0.15s; }
+    #term-tip.show { opacity: 1; transform: none; }
+    #term-tip strong { color: #E3BC84; }
+    @media print { #term-tip { display: none; } .term { border-bottom: none; } .term::after { display: none; } }
+
     /* Unverified claim tag */
     .verify-tag { display: inline-block; margin-left: 0.25rem; padding: 0 0.4rem; border: 1px solid #B03E27; border-radius: 9999px; color: #B03E27; font-size: 10px; font-weight: 600; line-height: 1.5; vertical-align: 0.1em; white-space: nowrap; letter-spacing: 0.02em; }
 
@@ -243,6 +253,11 @@
     .table-hint { letter-spacing: 0.02em; }
 
     /* Print / Save as PDF */
+    :focus-visible { outline: 2px solid #1E6B7B; outline-offset: 3px; }
+    #mobile-menu { max-height: calc(100dvh - 64px); overflow-y: auto; }
+    .chart-fallback { padding: 1rem; color: #646A70; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
+    @media print { .overflow-x-auto table { min-width: 0 !important; width: 100% !important; } table th, table td, table td.text-right { white-space: normal !important; overflow-wrap: anywhere; padding: 5px !important; } }
     @page { size: A4; margin: 14mm 12mm; }
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -270,7 +285,7 @@
       color: #FFFFFF;
     }
   </style>
-</head>
+<style>canvas[hidden] { display:none !important; }</style></head>
 <body class="selection:bg-ocean selection:text-white">
 <!-- Sticky Navigation Bar -->
 <header class="sticky top-0 z-50 bg-washi/90 backdrop-blur-md border-b border-hairline">
@@ -294,10 +309,11 @@
 <a class="nav-link whitespace-nowrap px-2.5 py-1.5 rounded-full text-xs font-medium text-ink hover:bg-washiDark transition" href="#benchmarks">02 標竿留存</a>
 <a class="nav-link whitespace-nowrap px-2.5 py-1.5 rounded-full text-xs font-medium text-ink hover:bg-washiDark transition" href="#compliance">03 法規護欄</a>
 <a class="nav-link whitespace-nowrap px-2.5 py-1.5 rounded-full text-xs font-medium text-ink hover:bg-washiDark transition" href="#blueprint">04 架構與定價</a>
-<a class="nav-link whitespace-nowrap px-2.5 py-1.5 rounded-full text-xs font-medium text-ink hover:bg-washiDark transition" href="#tco">05 技術 TCO</a>
-<a class="nav-link whitespace-nowrap px-2.5 py-1.5 rounded-full text-xs font-medium text-ink hover:bg-washiDark transition" href="#app-strategy">05B App 雙軌評估</a>
+<a class="nav-link whitespace-nowrap px-2.5 py-1.5 rounded-full text-xs font-medium text-ink hover:bg-washiDark transition" href="#tco">05 技術成本</a>
+<a class="nav-link whitespace-nowrap px-2.5 py-1.5 rounded-full text-xs font-medium text-ink hover:bg-washiDark transition" href="#app-strategy">05B 要不要做 App</a>
 <a class="nav-link whitespace-nowrap px-2.5 py-1.5 rounded-full text-xs font-medium text-ink hover:bg-washiDark transition" href="#financials">06 財務模型</a>
-<a class="nav-link whitespace-nowrap px-2.5 py-1.5 rounded-full text-xs font-medium text-ink hover:bg-washiDark transition" href="#roadmap">07 落地與 KPI</a>
+<a class="nav-link whitespace-nowrap px-2.5 py-1.5 rounded-full text-xs font-medium text-ink hover:bg-washiDark transition" href="#roadmap">07 執行與指標</a>
+<a href="#glossary" class="ml-1 p-1.5 rounded-full text-ocean hover:bg-washiDark transition" aria-label="名詞小辭典" title="名詞小辭典"><i data-lucide="book-open" class="w-4 h-4"></i></a>
 <button aria-label="列印或存成 PDF" class="ml-1 p-1.5 rounded-full text-ocean hover:bg-washiDark transition" onclick="window.print()" title="列印／存成 PDF"><i class="w-4 h-4" data-lucide="printer"></i></button>
 </nav>
 <div class="flex items-center gap-1 xl:hidden">
@@ -312,14 +328,15 @@
 <!-- Mobile Dropdown Menu -->
 <div class="hidden xl:hidden border-t border-hairline bg-white/95 backdrop-blur-md px-4 py-3 space-y-1" id="mobile-menu">
 <a class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi" href="#summary">執行摘要</a>
-<a class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi" href="#market">01 品牌資產與市場信任落差</a>
+<a class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi" href="#market">01 品牌優勢與市場信任落差</a>
 <a class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi" href="#benchmarks">02 國內外標竿拆解與留存法則</a>
 <a class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi" href="#compliance">03 台灣法規紅線與合規防火牆</a>
 <a class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi" href="#blueprint">04 系統架構與三階梯收費方案</a>
-<a class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi" href="#tco">05 技術選型與三年 Tech TCO</a>
-<a class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi" href="#app-strategy">05B 企業 App 取代 LINE 可行性與雙軌演進</a>
-<a class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi" href="#financials">06 單位經濟、三年財務與壓力測試</a>
-<a class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi" href="#roadmap">07 18 個月落地藍圖與北極星 KPI</a>
+<a class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi" href="#tco">05 技術方案與三年技術花費</a>
+<a class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi" href="#app-strategy">05B 要不要用自家 App 取代 LINE</a>
+<a class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi" href="#financials">06 每位會員的獲利、三年財務與情境試算</a>
+<a class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi" href="#roadmap">07 18 個月執行步驟與核心指標</a>
+      <a href="#glossary" class="mobile-nav-item block px-3 py-2 rounded-lg text-sm text-ink hover:bg-washi">名詞小辭典</a>
 </div>
 </header>
 <!-- Main Content -->
@@ -342,9 +359,9 @@
 <span class="inline-block">會員經營與</span><span class="inline-block">階梯式收費轉型策略</span>
 </h1>
 <p class="text-base sm:text-lg text-muted leading-relaxed max-w-2xl">
-              絕不盲目推出「純 AI 獨立付費 App」。以既有的 <strong class="text-ocean font-semibold">LINE 官方帳號</strong> 為零摩擦入口，打造「<strong class="text-ocean font-semibold">AI 全天候陪伴 ＋ 執業營養師覆核 (HITL) ＋ 嚴格法規護欄</strong>」雙軌服務，透過三階段階梯式變現，將臨床科研資產轉化為高留存、可獨立獲利的第二成長曲線。
+              絕不盲目推出「純 AI 獨立付費 App」。以既有的 <strong class="text-ocean font-semibold">LINE 官方帳號</strong> 為入口（會員不用另外下載），打造「<strong class="text-ocean font-semibold">AI 全天候陪伴 ＋ 執業營養師覆核 (HITL) ＋ 嚴格法規護欄</strong>」雙軌服務，透過三階段階梯式變現，將臨床科研資產轉化為高留存、可獨立獲利的第二成長曲線。
             </p>
-<!-- Quick Action Pills -->
+<a href="#decision-v3" class="inline-block bg-ocean text-white rounded-lg px-4 py-2">V3.0｜開啟動態決策儀表板</a><!-- Quick Action Pills -->
 <div class="flex flex-wrap gap-3 pt-2">
 <a class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-ocean text-white text-sm font-medium hover:bg-oceanLight transition shadow-sm" href="#financials">
 <i class="w-4 h-4" data-lucide="bar-chart-3"></i>
@@ -359,21 +376,21 @@
 <!-- Right Artisanal Stamp & Key Takeaways -->
 <div class="lg:col-span-4 bg-white rounded-2xl border border-hairline p-6 shadow-card relative">
 <div class="flex items-center justify-between border-b border-hairline pb-4 mb-4">
-<span class="text-xs font-semibold tracking-widest text-gold uppercase">Executive Mandate</span>
-<span class="text-xs px-2.5 py-0.5 rounded-full bg-goldLight text-gold font-medium">CFO 審計口徑</span>
+<span class="text-xs font-semibold tracking-widest text-gold uppercase">高層決策重點</span>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-goldLight text-gold font-medium">保守財務試算</span>
 </div>
 <ul class="space-y-3.5 text-sm text-ink">
 <li class="flex items-start gap-2.5">
 <i class="w-4 h-4 text-kelp shrink-0 mt-0.5" data-lucide="check-circle-2"></i>
-<span><strong>架構選型</strong>：混合式架構（沿用既有電商/CRM ＋ 客製合規 RAG），3 年純技術 TCO 僅 <strong>NT$996 萬</strong>。</span>
+<span><strong>架構選型</strong>：混合式做法（沿用現有官網與會員系統，只客製合規 AI 知識庫），3 年純技術 TCO 僅 <strong>NT$996 萬</strong>。</span>
 </li>
 <li class="flex items-start gap-2.5">
 <i class="w-4 h-4 text-kelp shrink-0 mt-0.5" data-lucide="check-circle-2"></i>
-<span><strong>保守校準</strong>：嚴格扣除 <strong>65% 既有銷售侵蝕</strong>，採 24 個月折現 LTV（8% WACC）並納入全職營養師治理薪資。</span>
+<span><strong>保守校準</strong>：先扣掉 <strong>65% 本來就會發生的銷售</strong>，會員價值只算 24 個月並折算成現值，營養師薪資也全數計入。</span>
 </li>
 <li class="flex items-start gap-2.5">
 <i class="w-4 h-4 text-kelp shrink-0 mt-0.5" data-lucide="check-circle-2"></i>
-<span><strong>獲利轉型</strong>：M36 純訂閱毛利即可覆蓋營運團隊單月支出 <strong>77.0%</strong>，逐步由成本中心轉型利潤中心。</span>
+<span><strong>獲利轉型</strong>：第 36 個月光靠會員費毛利，就能支付營運團隊單月支出的 <strong>77.0%</strong>，逐步由成本中心轉型利潤中心。</span>
 </li>
 </ul>
 </div>
@@ -382,19 +399,19 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12 scroll-mt-24" id="summary">
 <div class="bg-white rounded-2xl border border-hairline p-6 shadow-card hover:shadow-cardHover transition">
 <div class="flex items-center justify-between text-xs text-muted mb-2">
-<span>三年累計增量營收（基準）</span>
+<span>三年新增營收（基準情境）</span>
 <i class="w-4 h-4 text-kelp" data-lucide="trending-up"></i>
 </div>
 <div class="font-num text-2xl xl:text-3xl font-bold text-ocean tabular-nums whitespace-nowrap">NT$6,557<span class="text-lg font-medium ml-1">萬</span></div>
-<div class="text-xs text-muted mt-2 pt-2 border-t border-hairline/70">已扣除 65% 定期購既有銷量侵蝕</div>
+<div class="text-xs text-muted mt-2 pt-2 border-t border-hairline/70">已扣除 65% 本來就會發生的定期購銷售</div>
 </div>
 <div class="bg-white rounded-2xl border border-hairline p-6 shadow-card hover:shadow-cardHover transition">
 <div class="flex items-center justify-between text-xs text-muted mb-2">
-<span>三年累計淨現金流</span>
+<span>三年累計淨現金流（淨賺）</span>
 <i class="w-4 h-4 text-sage" data-lucide="wallet"></i>
 </div>
 <div class="font-num text-2xl xl:text-3xl font-bold text-sage tabular-nums whitespace-nowrap">+NT$2,470<span class="text-lg font-medium ml-1">萬</span></div>
-<div class="text-xs text-muted mt-2 pt-2 border-t border-hairline/70">8% 折現率淨現值 NPV NT$1,999 萬</div>
+<div class="text-xs text-muted mt-2 pt-2 border-t border-hairline/70">折算成今天的價值約 NT$1,999 萬（NPV）</div>
 </div>
 <div class="bg-white rounded-2xl border border-hairline p-6 shadow-card hover:shadow-cardHover transition">
 <div class="flex items-center justify-between text-xs text-muted mb-2">
@@ -402,15 +419,15 @@
 <i class="w-4 h-4 text-gold" data-lucide="award"></i>
 </div>
 <div class="font-num text-2xl xl:text-3xl font-bold text-ocean tabular-nums whitespace-nowrap">117.4<span class="text-lg font-medium ml-0.5">%</span></div>
-<div class="text-xs text-muted mt-2 pt-2 border-t border-hairline/70">M10 單月損平｜M22 累計現金流翻正</div>
+<div class="text-xs text-muted mt-2 pt-2 border-t border-hairline/70">第 10 個月起單月不虧｜第 22 個月回本</div>
 </div>
 <div class="bg-white rounded-2xl border border-hairline p-6 shadow-card hover:shadow-cardHover transition">
 <div class="flex items-center justify-between text-xs text-muted mb-2">
-<span>M36 訂閱毛利覆蓋 OPEX</span>
+<span>第 36 個月會員費可支付的營運成本</span>
 <i class="w-4 h-4 text-ocean" data-lucide="shield-check"></i>
 </div>
 <div class="font-num text-2xl xl:text-3xl font-bold text-kelp tabular-nums whitespace-nowrap">77.0<span class="text-lg font-medium ml-0.5">%</span></div>
-<div class="text-xs text-muted mt-2 pt-2 border-t border-hairline/70">全口徑總投入 NT$2,104 萬｜谷底 -445 萬</div>
+<div class="text-xs text-muted mt-2 pt-2 border-t border-hairline/70">三年總投入 NT$2,104 萬｜最多需先墊 445 萬</div>
 </div>
 </div>
 <!-- Research Limitation Disclosure Banner -->
@@ -426,24 +443,24 @@
 <div class="bg-white rounded-2xl border border-hairline p-6 shadow-card relative overflow-hidden">
 <div class="text-xs font-bold tracking-widest text-kelp uppercase mb-1">Phase 01 · M1 – M9</div>
 <h3 class="font-serif text-lg font-bold text-ocean mb-2">免費信任與習慣引擎</h3>
-<p class="text-xs text-muted mb-4">深化購後服務、破除首月無感期、擴大跨通路會員綁定</p>
-<div class="space-y-2 text-xs text-ink border-t border-hairline pt-3"><p class="text-kelp font-semibold pt-1 text-sm">里程碑：Y1 增量營收 NT$353 萬｜M10 單月營運損平</p>
+<p class="text-xs text-muted mb-4">加強購買後的陪伴，避免第一個月「吃了沒感覺」就放棄</p>
+<div class="space-y-2 text-xs text-ink border-t border-hairline pt-3"><p class="text-kelp font-semibold pt-1 text-sm">里程碑：第 1 年新增營收 NT$353 萬｜第 10 個月起單月不虧</p>
 <details class="more"><summary>交付重點與價值引擎</summary><div class="more-body"><p><strong>交付重點：</strong>LINE OA + LIFF、3 分鐘健康檔案、24/7 合規科普問答、每日打卡換健康幣、重複客服自動化。</p><p><strong>價值引擎：</strong>官網復購與客單價提升、跨通路移轉省 5.5%-12% 抽成、客服人力節省。</p></div></details>
 </div>
 </div>
 <div class="bg-white rounded-2xl border border-hairline p-6 shadow-card relative overflow-hidden">
 <div class="text-xs font-bold tracking-widest text-oceanLight uppercase mb-1">Phase 02 · M10 – M18</div>
-<h3 class="font-serif text-lg font-bold text-ocean mb-2">個人化定期購與多模態 AI</h3>
-<p class="text-xs text-muted mb-4">以日常飲食與健檢數據驅動精準組盒，鎖定高毛利經常性營收</p>
-<div class="space-y-2 text-xs text-ink border-t border-hairline pt-3"><p class="text-oceanLight font-semibold pt-1 text-sm">里程碑：Y2 增量營收 NT$1,941 萬（1,200 訂戶）｜M22 累計翻正</p>
+<h3 class="font-serif text-lg font-bold text-ocean mb-2">個人化定期購與拍照／健檢 AI</h3>
+<p class="text-xs text-muted mb-4">依飲食與健檢紀錄推薦組合，培養穩定回購</p>
+<div class="space-y-2 text-xs text-ink border-t border-hairline pt-3"><p class="text-oceanLight font-semibold pt-1 text-sm">里程碑：第 2 年新增營收 NT$1,941 萬（1,200 位訂戶）｜第 22 個月回本</p>
 <details class="more"><summary>交付重點與價值引擎</summary><div class="more-body"><p><strong>交付重點：</strong>餐點拍照 AI 營養估算、健檢 OCR 數位趨勢本（個資法第 6 條同意）、個人化定期購（跳過/暫停/季年繳）。</p><p><strong>價值引擎：</strong>單次購客轉化定期購，月流失率壓低至 5.5% 以下。</p></div></details>
 </div>
 </div>
 <div class="bg-ocean text-white rounded-2xl border border-ocean p-6 shadow-card relative overflow-hidden">
 <div class="text-xs font-bold tracking-widest text-gold uppercase mb-1">Phase 03 · M16 – M36</div>
 <h3 class="font-serif text-lg font-bold text-white mb-2">分級付費會員與雙軌服務</h3>
-<p class="text-xs text-white/75 mb-4">服務直接收費變現，建立高轉換成本之家庭與高齡健康護城河</p>
-<div class="space-y-2 text-xs text-white/90 border-t border-white/15 pt-3"><p class="text-gold font-semibold pt-1 text-sm">里程碑：Y3 增量 NT$4,263 萬（付費服務 593 萬）｜M36 覆蓋 77.0% 成本</p>
+<p class="text-xs text-white/75 mb-4">開始直接收服務費，用家庭與長輩照護功能留住會員</p>
+<div class="space-y-2 text-xs text-white/90 border-t border-white/15 pt-3"><p class="text-gold font-semibold pt-1 text-sm">里程碑：第 3 年新增 NT$4,263 萬（會員費 593 萬）｜第 36 個月會員費可付 77.0% 營運成本</p>
 <details class="more more-dark"><summary>交付重點與價值引擎</summary><div class="more-body"><p><strong>交付重點：</strong>AI Plus（NT$299/月）家庭共享與點數回饋；VIP 雙軌營養師（NT$1,490/月）1 對 1 諮詢 ＋ 褐藻生活館禮遇。</p><p><strong>價值引擎：</strong>高毛利訂閱費 ＋ 高單價機能保健品長期復購並進。</p></div></details>
 </div>
 </div>
@@ -457,7 +474,7 @@
 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
 <div>
 <div class="text-xs font-bold tracking-[0.2em] text-gold uppercase mb-2">01 / Brand Assets &amp; Market Reality</div>
-<h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean">品牌科研護城河與台灣保健市場的「信任落差」</h2>
+<h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean">品牌科研優勢與台灣保健市場的「信任落差」</h2>
 </div>
 <p class="text-sm text-muted max-w-md">
             台灣 1,841 億保健紅海中存在「AI 高接觸、健康低信任、純 AI 付費高抗性」的結構性矛盾，這正是 Hi-Q 雙軌模式的破局點。
@@ -480,7 +497,7 @@
 </div>
 <h3 class="font-serif text-lg font-bold text-ocean mb-2">高門檻臨床科研實證</h3><div class="grid grid-cols-2 gap-3 mb-4"><div class="stat-block"><div class="font-num text-2xl font-bold text-ocean whitespace-nowrap">73 篇</div><div class="text-[11px] text-muted mt-0.5 leading-snug">已建檔科研文獻（白皮書 v5.0）</div></div><div class="stat-block"><div class="font-num text-2xl font-bold text-ocean whitespace-nowrap">12 筆</div><div class="text-[11px] text-muted mt-0.5 leading-snug">人體研究查證紀錄</div></div></div>
 <details class="more"><summary>展開說明</summary><div class="more-body"><p class="text-sm text-muted leading-relaxed mb-4">
-              擁有 500 道爾頓專利小分子褐藻醣膠（OliFuco，傳統日本萃取約 20 萬 Da）<span class="verify-tag">待確認</span>，累計發表 <strong>70+ 篇學術文獻</strong>、通過 <strong>19 項人體試驗 IRB</strong><span class="verify-tag">待確認</span> 及 <strong>20 項國際認證</strong><span class="verify-tag">待確認</span>。2026 年雙盲臨床顯示 60+ 歲長者補充 12 週握力顯著提升（64.7% 達臨床有感）<span class="verify-tag">待確認</span>。
+              擁有 500 道爾頓專利小分子褐藻醣膠（OliFuco，傳統日本萃取約 20 萬 Da）<span class="verify-tag">待確認</span>，累計發表 <strong>70+ 篇學術文獻</strong>、通過 <strong>19 項人體試驗 IRB</strong><span class="verify-tag">待確認</span> 及 <strong>20 項國際認證</strong><span class="verify-tag">待確認</span>。2026 年雙盲臨床顯示 60+ 歲長者補充 12 週握力顯著提升（64.7% 達臨床有感）<span class="verify-tag">待確認</span>。
             </p><div class="mt-4 p-3 rounded-xl bg-goldLight/50 border border-gold/30 text-[11px] text-ink leading-relaxed">
 <strong class="text-gold">內部口徑（褐抑定品牌白皮書 v5.0）：</strong>已建檔 73 篇科研文獻、12 筆人體研究查證紀錄，建檔不等於公開核准。原料規格、專利、認證文件與品牌關聯仍列為待補。握力研究即查證紀錄 EV-072（肌少症，隨機對照試驗，樣本 60 人，短期）；劑量與產品規格仍待全文核對。
             </div></div></details>
@@ -494,12 +511,12 @@
 <div class="w-10 h-10 rounded-xl bg-kelp/10 text-kelp flex items-center justify-center mb-4">
 <i class="w-5 h-5" data-lucide="store"></i>
 </div>
-<h3 class="font-serif text-lg font-bold text-ocean mb-2">已成型 OMO 與積分基建</h3><div class="grid grid-cols-2 gap-3 mb-4"><div class="stat-block"><div class="font-num text-2xl font-bold text-kelp whitespace-nowrap">7–15%</div><div class="text-[11px] text-muted mt-0.5 leading-snug">LINE 登錄積分卡健康幣回饋</div></div><div class="stat-block"><div class="font-num text-2xl font-bold text-kelp whitespace-nowrap">近 300 坪</div><div class="text-[11px] text-muted mt-0.5 leading-snug">台北八德路褐藻生活館</div></div></div>
+<h3 class="font-serif text-lg font-bold text-ocean mb-2">線上線下整合與積分系統（OMO）</h3><div class="grid grid-cols-2 gap-3 mb-4"><div class="stat-block"><div class="font-num text-2xl font-bold text-kelp whitespace-nowrap">7–15%</div><div class="text-[11px] text-muted mt-0.5 leading-snug">LINE 登錄積分卡健康幣回饋</div></div><div class="stat-block"><div class="font-num text-2xl font-bold text-kelp whitespace-nowrap">近 300 坪</div><div class="text-[11px] text-muted mt-0.5 leading-snug">台北八德路褐藻生活館</div></div></div>
 <details class="more"><summary>展開說明</summary><div class="more-body"><p class="text-sm text-muted leading-relaxed mb-4">
               自 2019 年建置 CYBERBIZ 官方商城、台北八德路近 300 坪「Hi-Q 褐藻生活館」（1F 門市 + B1 健康餐廳）及「永續生活家」方案。跨通路「積分卡」可於 LINE 登錄享 <strong>7%-15% 健康幣回饋</strong>。
             </p></div></details>
 <div class="p-3 rounded-xl bg-vermilion/5 border border-vermilion/20 text-xs text-vermilion">
-<strong>核心經營斷點：</strong>缺乏購後 30-90 天「關鍵食用期」專業陪伴，易因首月無感中斷回購。
+<strong>目前缺口：</strong>缺乏購後 30-90 天「關鍵食用期」專業陪伴，易因首月無感中斷回購。
             </div>
 </div>
 <div class="bg-white rounded-2xl border border-hairline p-6 shadow-card">
@@ -529,7 +546,7 @@
                 Panel A｜健康信任落差
               </button>
 <button class="market-tab whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold text-muted hover:text-ocean transition" id="btn-panelB" onclick="switchMarketChart('panelB')">
-                Panel B｜AI 付費與轉換抗性
+                Panel B｜AI 付費意願
               </button>
 </div>
 </div>
@@ -541,11 +558,11 @@
 </div>
 <div class="lg:col-span-4 space-y-4">
 <div class="p-5 rounded-xl bg-vermilion/5 border border-vermilion/25">
-<div class="text-xs font-semibold text-vermilion uppercase tracking-wider">Critical Trust Gap</div>
+<div class="text-xs font-semibold text-vermilion uppercase tracking-wider">信任落差</div>
 <div class="font-num text-3xl font-bold text-vermilion mt-1">62.3 <span class="text-sm font-medium">個百分點</span></div>
 <p class="text-xs text-ink mt-2 leading-relaxed">
                     高達 <strong>80.3%</strong> 台灣消費者信任醫師、營養師與藥師等專業人員，卻僅有 <strong>18.0%</strong> 將 AI 列為健康行動前五大影響因素。
-                    <span class="block text-[11px] text-muted mt-1">＊計算方式：80.3% − 18.0% = 62.3 個百分點</span>
+                    <span class="block text-[11px] text-muted mt-1">＊兩項調查指標定義不同，此差值僅為描述性比較，不代表直接測得的信任差距。計算方式：80.3% − 18.0% = 62.3 個百分點</span>
 </p>
 </div>
 <div class="p-5 rounded-xl bg-washi border border-hairline">
@@ -562,7 +579,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
 <div>
 <div class="flex items-center justify-between mb-3">
-<h4 class="text-sm font-bold text-ocean">免費 AI 用戶轉換抗性</h4>
+<h4 class="text-sm font-bold text-ocean">免費 AI 用戶：很難轉成付費</h4>
 <span class="text-xs px-2.5 py-0.5 rounded-full bg-vermilion/10 text-vermilion font-semibold">占 AI 用戶 60.2%</span>
 </div>
 <div class="h-[260px] relative">
@@ -571,7 +588,7 @@
 </div>
 <div>
 <div class="flex items-center justify-between mb-3">
-<h4 class="text-sm font-bold text-ocean">付費 AI 用戶黏著與支出分布</h4>
+<h4 class="text-sm font-bold text-ocean">付費 AI 用戶：一旦付費就很穩定</h4>
 <span class="text-xs px-2.5 py-0.5 rounded-full bg-kelp/10 text-kelp font-semibold">占 AI 用戶 39.8%</span>
 </div>
 <div class="h-[260px] relative">
@@ -581,7 +598,7 @@
 </div>
 </div>
 <div class="p-4 rounded-xl bg-washi border border-hairline text-xs text-ink leading-relaxed">
-<strong>定價啟示：</strong>免費 AI 用戶遇降級時高達 <strong>76.7%</strong> 轉投其他免費工具，僅 <strong>15.5%</strong> 願升級，且近七成（<strong>69.6%</strong>）願付門檻低於 <strong>NT$500/月</strong>。因此 Hi-Q 的輕量付費層 AI Plus 精準錨定於 <strong>NT$299/月</strong>（含健康幣回饋感知淨價 NT$149），一旦建立付費習慣，用戶黏著度極高（76.3% 願接受漲價 10%）。
+<strong>定價啟示：</strong>免費 AI 用戶遇降級時高達 <strong>76.7%</strong> 轉投其他免費工具，僅 <strong>15.5%</strong> 願升級，且近七成（<strong>69.6%</strong>）願付門檻低於 <strong>NT$500/月</strong>。因此 Hi-Q 的入門付費方案 AI Plus 定價設在 <strong>NT$299/月</strong>（含健康幣回饋感知淨價 NT$149），一旦建立付費習慣，用戶黏著度極高（76.3% 願接受漲價 10%）。
             </div>
 </div>
 </div>
@@ -593,7 +610,7 @@
 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
 <div>
 <div class="text-xs font-bold tracking-[0.2em] text-gold uppercase mb-2">02 / Benchmarks &amp; Retention</div>
-<h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean">國內外標竿拆解與訂閱留存數學</h2>
+<h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean">國內外案例：怎麼留住訂閱會員</h2>
 </div>
 <p class="text-sm text-muted max-w-md">
             從 Cofit、智抗糖、Noom、Zoe 的成功變現，以及 Care/of 倒閉教訓中，提煉「降低流失率」的實戰法則。
@@ -603,7 +620,7 @@
 <div class="chapter-summary mb-10 rounded-2xl border border-hairline border-l-4 border-l-gold bg-white/80 p-5 sm:p-6 shadow-card">
 <div class="flex items-center gap-2 text-xs font-bold tracking-widest text-gold uppercase mb-3"><i class="w-4 h-4" data-lucide="sparkles"></i>本章重點</div>
 <ol class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-5 text-sm text-ink leading-relaxed">
-<li class="flex items-start gap-2.5"><span class="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-ocean text-white text-[11px] font-bold flex items-center justify-center">1</span><span>降低流失率比降低獲客成本更能撐起獲利；退訂斷崖集中在購後前 60 天。</span></li>
+<li class="flex items-start gap-2.5"><span class="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-ocean text-white text-[11px] font-bold flex items-center justify-center">1</span><span>降低流失率比降低獲客成本更能撐起獲利；退訂高峰集中在購後前 60 天。</span></li>
 <li class="flex items-start gap-2.5"><span class="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-ocean text-white text-[11px] font-bold flex items-center justify-center">2</span><span>年繳的月等效流失率 1.93%，遠低於純月繳的 6.94%；提供跳過／暫停能留住 39% 修改訂單的訂戶。</span></li>
 <li class="flex items-start gap-2.5"><span class="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-ocean text-white text-[11px] font-bold flex items-center justify-center">3</span><span>Care/of 倒閉的教訓：只靠簡易問卷、缺乏臨床護城河，撐不過獲客成本上漲與高流失。</span></li>
 </ol>
@@ -642,7 +659,7 @@
 <span class="text-xs font-bold text-kelp">全球｜行為心理</span>
 <span class="w-2 h-2 rounded-full bg-sage"></span>
 </div>
-<h3 class="font-serif text-lg font-bold text-ocean">Noom</h3><div class="mt-3 mb-1"><div class="stat-block"><div class="font-num text-2xl font-bold text-kelp whitespace-nowrap">39–40%</div><div class="text-[11px] text-muted mt-0.5 leading-snug">D30 留存率</div></div></div>
+<h3 class="font-serif text-lg font-bold text-ocean">Noom</h3><div class="mt-3 mb-1"><div class="stat-block"><div class="font-num text-2xl font-bold text-kelp whitespace-nowrap">39–40%</div><div class="text-[11px] text-muted mt-0.5 leading-snug">30 天後仍在使用的比例</div></div></div>
 <details class="more"><summary>展開說明</summary><div class="more-body"><p class="text-xs text-muted mt-1">心理課程 US$209/年；GLP-1 照護 US$149/月</p><p class="text-xs text-ink mt-3 leading-relaxed">D30 留存達 39%-40%（一般健康 App 10 倍），靠每日微任務、連續打卡與初期問卷鎖定。</p></div></details>
 </div>
 <div class="mt-4 pt-3 border-t border-hairline text-[11px] font-medium text-ocean">
@@ -669,17 +686,17 @@
 <span class="w-2 h-2 rounded-full bg-vermilion"></span>
 </div>
 <h3 class="font-serif text-lg font-bold text-vermilion">Care/of</h3><div class="mt-3 mb-1"><div class="stat-block"><div class="font-num text-2xl font-bold text-vermilion whitespace-nowrap">2024.6</div><div class="text-[11px] text-muted mt-0.5 leading-snug">停業並取消訂閱</div></div></div>
-<details class="more"><summary>展開說明</summary><div class="more-body"><p class="text-xs text-muted mt-1">簡易問卷推薦維他命小包（純 DTC 月訂）</p><p class="text-xs text-ink mt-3 leading-relaxed">2024 年 6 月停業。缺乏臨床護城河，遭 CAC 暴漲 60% 與高月流失率雙重夾擊失血。</p></div></details>
+<details class="more"><summary>展開說明</summary><div class="more-body"><p class="text-xs text-muted mt-1">簡易問卷推薦維他命小包（品牌直營月訂）</p><p class="text-xs text-ink mt-3 leading-relaxed">2024 年 6 月停業。缺乏臨床護城河，遭 CAC 暴漲 60% 與高月流失率雙重夾擊失血。</p></div></details>
 </div>
 <div class="mt-4 pt-3 border-t border-vermilion/20 text-[11px] font-medium text-vermilion">
-              警訊：善用既有 LINE 會員池 ＋ 季年繳鎖存
+              警訊：善用既有 LINE 會員池 ＋ 季繳年繳留住會員
             </div>
 </div>
 </div>
 <!-- Retention Chart & Key Stats -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-washi rounded-2xl border border-hairline p-6 sm:p-8">
 <div class="lg:col-span-7">
-<h3 class="font-serif text-lg font-bold text-ocean mb-1">計費週期對月等效流失率 (Monthly Churn) 的決定性影響</h3>
+<h3 class="font-serif text-lg font-bold text-ocean mb-1">繳費週期越長，會員越不容易退訂（每月流失率）</h3>
 <p class="text-xs text-muted mb-5">資料來源：Focus Digital 2026 跨產業訂閱研究、Eightx / Recharge 2026 保健品基準</p>
 <div class="h-[280px] sm:h-[240px] relative">
 <canvas id="churnChart"></canvas>
@@ -688,7 +705,7 @@
 <div class="lg:col-span-5 space-y-4">
 <div class="bg-white rounded-xl p-4 border border-hairline">
 <div class="flex items-center justify-between">
-<span class="text-xs font-semibold text-ocean">首期 60 天防流失斷崖</span>
+<span class="text-xs font-semibold text-ocean">前 60 天是退訂高峰</span>
 <span class="text-xs font-bold text-vermilion">保健月流失 5%-8.8%</span>
 </div>
 <p class="text-xs text-muted mt-1.5 leading-relaxed">
@@ -698,7 +715,7 @@
 <div class="grid grid-cols-2 gap-3">
 <div class="bg-white rounded-xl p-4 border border-hairline">
 <div class="font-num text-2xl font-bold text-kelp">39%</div>
-<div class="text-[11px] text-muted mt-1">提供 Skip/Pause 時，修改訂戶選擇暫停而非永久退訂</div>
+<div class="text-[11px] text-muted mt-1">提供「跳過／暫停」時，想改訂單的會員選擇暫停、不退訂</div>
 </div>
 <div class="bg-white rounded-xl p-4 border border-hairline">
 <div class="font-num text-2xl font-bold text-gold">24.03%</div>
@@ -715,7 +732,7 @@
 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
 <div>
 <div class="text-xs font-bold tracking-[0.2em] text-vermilion uppercase mb-2">03 / Legal &amp; Regulatory Firewall</div>
-<h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean">台灣四大法規紅線與合規防火牆</h2>
+<h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean">台灣四大法規紅線與我們的對策</h2>
 </div>
 <p class="text-sm text-muted max-w-md">
             「褐抑定」與「藻衡糖」高度涵蓋癌友調養與三高客群。合規必須是底層硬性護欄，而非上線前附加的免責文字。
@@ -745,12 +762,12 @@
 <div class="law-chip law-red"><i class="w-4 h-4 shrink-0" data-lucide="octagon-alert"></i><span>不可宣稱醫療效能或未核准保健功效</span></div>
 <i class="w-4 h-4 text-muted shrink-0 law-arrow" data-lucide="arrow-right"></i>
 <div class="law-chip law-green"><i class="w-4 h-4 shrink-0" data-lucide="shield-check"></i><span>衛教與商品物理分離＋雙層詞庫審查</span></div>
-</div><details class="more"><summary>看完整罰則與防火牆</summary><div class="more-body"><div class="space-y-3 text-xs leading-relaxed">
+</div><details class="more"><summary>看完整罰則與對策</summary><div class="more-body"><div class="space-y-3 text-xs leading-relaxed">
 <div class="p-3 rounded-xl bg-washi">
 <strong class="text-ocean">監管紅線：</strong>嚴禁誇張易生誤解（罰 NT$4-400 萬）、宣稱醫療效能（罰 NT$60-500 萬），未獲小綠人不得宣稱法定保健功效（3 年以下徒刑併科 NT$100 萬）。
               </div>
 <div class="p-3 rounded-xl bg-sage/5 border border-sage/20">
-<strong class="text-sage">系統防火牆：</strong>強制「衛教與商品物理分離」（已建檔 73 篇文獻僅於中性科普區呈現，嚴禁與商品卡同框）；雙層 Guardrail 比對禁用黑名單與衛福部允許詞句白名單。
+<strong class="text-sage">系統對策：</strong>強制「衛教與商品物理分離」（已建檔 73 篇文獻僅於中性科普區呈現，嚴禁與商品卡同框）；雙層 Guardrail 比對禁用黑名單與衛福部允許詞句白名單。
               </div>
 </div></div></details>
 </div>
@@ -767,12 +784,12 @@
 <div class="law-chip law-red"><i class="w-4 h-4 shrink-0" data-lucide="octagon-alert"></i><span>個別營養評估屬執業營養師業務</span></div>
 <i class="w-4 h-4 text-muted shrink-0 law-arrow" data-lucide="arrow-right"></i>
 <div class="law-chip law-green"><i class="w-4 h-4 shrink-0" data-lucide="shield-check"></i><span>AI 只做一般知識，個案轉介營養師</span></div>
-</div><details class="more"><summary>看完整罰則與防火牆</summary><div class="more-body"><div class="space-y-3 text-xs leading-relaxed">
+</div><details class="more"><summary>看完整罰則與對策</summary><div class="more-body"><div class="space-y-3 text-xs leading-relaxed">
 <div class="p-3 rounded-xl bg-washi">
 <strong class="text-ocean">監管紅線：</strong>「個別營養評估、個別飲食設計及臨床治療飲食」為執業營養師獨占業務；傳播不實飲食消息最重罰 NT$30 萬並按次處罰。
               </div>
 <div class="p-3 rounded-xl bg-sage/5 border border-sage/20">
-<strong class="text-sage">系統防火牆：</strong>對外命名為「Hi-Q AI 營養小幫手（執業營養師團隊監修）」。AI 僅做一般知識與熱量估算，個別化計畫強制轉介 Hi-Q 專任執業營養師 (HITL)。
+<strong class="text-sage">系統對策：</strong>對外命名為「Hi-Q AI 營養小幫手（執業營養師團隊監修）」。AI 僅做一般知識與熱量估算，個別化計畫強制轉介 Hi-Q 專任執業營養師 (HITL)。
               </div>
 </div></div></details>
 </div>
@@ -780,7 +797,7 @@
 <div class="bg-white rounded-2xl border border-hairline p-6 shadow-card">
 <div class="flex items-start justify-between gap-3 mb-4">
 <div>
-<span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-goldLight text-gold mb-2">避免落入 SaMD 醫療器材軟體</span>
+<span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-goldLight text-gold mb-2">避免被認定為醫療器材軟體（SaMD）</span>
 <h3 class="font-serif text-lg font-bold text-ocean">醫療器材管理法 ＆ TFDA 醫用軟體分類指引</h3>
 </div>
 <i class="w-5 h-5 text-gold shrink-0" data-lucide="activity"></i>
@@ -789,12 +806,12 @@
 <div class="law-chip law-red"><i class="w-4 h-4 shrink-0" data-lucide="octagon-alert"></i><span>不可診斷、判讀檢驗值或調整藥量</span></div>
 <i class="w-4 h-4 text-muted shrink-0 law-arrow" data-lucide="arrow-right"></i>
 <div class="law-chip law-green"><i class="w-4 h-4 shrink-0" data-lucide="shield-check"></i><span>定位為健康促進軟體，不輸出診斷</span></div>
-</div><details class="more"><summary>看完整罰則與防火牆</summary><div class="more-body"><div class="space-y-3 text-xs leading-relaxed">
+</div><details class="more"><summary>看完整罰則與對策</summary><div class="more-body"><div class="space-y-3 text-xs leading-relaxed">
 <div class="p-3 rounded-xl bg-washi">
 <strong class="text-ocean">監管紅線：</strong>若宣稱或執行疾病診斷、輔助臨床決策、判讀異常檢驗值或調整藥量，將被認定為 SaMD，面臨下架重罰與高額取證成本。
               </div>
 <div class="p-3 rounded-xl bg-sage/5 border border-sage/20">
-<strong class="text-sage">系統防火牆：</strong>預期用途鎖定於「健康促進軟體 (General Wellness Software)」。健檢 OCR 僅作「個人數值趨勢整理與名詞科普」，絕不輸出診斷或用藥建議。
+<strong class="text-sage">系統對策：</strong>預期用途鎖定於「健康促進軟體 (General Wellness Software)」。健檢 OCR 僅作「個人數值趨勢整理與名詞科普」，絕不輸出診斷或用藥建議。
               </div>
 </div></div></details>
 </div>
@@ -811,12 +828,12 @@
 <div class="law-chip law-red"><i class="w-4 h-4 shrink-0" data-lucide="octagon-alert"></i><span>健康資料屬特種個資</span></div>
 <i class="w-4 h-4 text-muted shrink-0 law-arrow" data-lucide="arrow-right"></i>
 <div class="law-chip law-green"><i class="w-4 h-4 shrink-0" data-lucide="shield-check"></i><span>獨立電子同意＋送出前去識別化</span></div>
-</div><details class="more"><summary>看完整罰則與防火牆</summary><div class="more-body"><div class="space-y-3 text-xs leading-relaxed">
+</div><details class="more"><summary>看完整罰則與對策</summary><div class="more-body"><div class="space-y-3 text-xs leading-relaxed">
 <div class="p-3 rounded-xl bg-washi">
 <strong class="text-ocean">監管紅線：</strong>病歷、醫療、基因、健康檢查等屬法定特種個資，原則上不得蒐集、處理或利用；須具法定例外或經當事人書面（含電子）同意並採適當安全維護措施。違法蒐集利用罰 NT$5-50 萬並按次處罰；未採適當資安措施罰 NT$2-200 萬，屆期未改正按次罰 NT$15-1,500 萬；民事求償每人每事件 NT$500-20,000。
               </div>
 <div class="p-3 rounded-xl bg-sage/5 border border-sage/20">
-<strong class="text-sage">系統防火牆：</strong>分層電子同意機制，上傳健檢報告前須獨立勾選個資法第 6 條特種個資同意書；送往外部 LLM API 前先遮罩姓名、身分證字號等 PII，健檢影像加密儲存並設自動到期銷毀。
+<strong class="text-sage">系統對策：</strong>分層電子同意機制，上傳健檢報告前須獨立勾選個資法第 6 條特種個資同意書；送往外部 LLM API 前先遮罩姓名、身分證字號等 PII，健檢影像加密儲存並設自動到期銷毀。
               </div>
 </div></div></details>
 </div>
@@ -848,10 +865,10 @@
 </div>
 <!-- 4-Layer Architecture -->
 <div class="bg-washi rounded-2xl border border-hairline p-5 sm:p-8 mb-12">
-<h3 class="font-serif text-lg font-bold text-ocean mb-6">端到端四層系統架構與價值飛輪</h3>
+<h3 class="font-serif text-lg font-bold text-ocean mb-6">從會員進來到持續回購：四層系統架構</h3>
 <div class="space-y-4">
 <div>
-<div class="text-[11px] font-bold tracking-widest text-muted uppercase mb-2">第一層｜零摩擦全通路入口</div>
+<div class="text-[11px] font-bold tracking-widest text-muted uppercase mb-2">第一層｜會員從哪裡進來（各通路都能加入、不用下載）</div>
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
 <div class="rounded-xl bg-oceanLight text-white text-sm font-medium text-center py-3">LINE 官方帳號與 LIFF</div>
 <div class="rounded-xl bg-oceanLight text-white text-sm font-medium text-center py-3">官網商城與積分卡</div>
@@ -860,24 +877,24 @@
 </div>
 <div class="flex justify-center text-muted"><i class="w-5 h-5" data-lucide="chevrons-down"></i></div>
 <div class="rounded-xl border-2 border-vermilion/40 bg-vermilion/5 p-4">
-<div class="text-[11px] font-bold tracking-widest text-vermilion uppercase mb-2">第二層｜法規與個資合規防火牆</div>
+<div class="text-[11px] font-bold tracking-widest text-vermilion uppercase mb-2">第二層｜法規與個資把關</div>
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-ink">
 <div class="rounded-lg bg-white border border-vermilion/20 text-center py-2.5">衛教與商品分離</div>
-<div class="rounded-lg bg-white border border-vermilion/20 text-center py-2.5">食安詞庫與醫材邊界攔截</div>
-<div class="rounded-lg bg-white border border-vermilion/20 text-center py-2.5">特種個資加密去識別</div>
+<div class="rounded-lg bg-white border border-vermilion/20 text-center py-2.5">攔截違規宣稱與醫療判讀</div>
+<div class="rounded-lg bg-white border border-vermilion/20 text-center py-2.5">健康資料加密、遮蔽個人身分</div>
 </div>
 </div>
 <div class="flex justify-center text-muted"><i class="w-5 h-5" data-lucide="chevrons-down"></i></div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 <div class="rounded-xl bg-ocean text-white p-4">
-<div class="text-[11px] font-bold tracking-widest text-gold uppercase mb-2">第三層 A｜AI 智慧引擎（日常陪伴）</div>
+<div class="text-[11px] font-bold tracking-widest text-gold uppercase mb-2">第三層 A｜AI 小幫手（日常陪伴）</div>
 <ul class="text-xs space-y-1.5 text-white/90">
 <li>• 24 小時科普問答與食用提醒</li>
 <li>• 餐點拍照與健檢趨勢整理</li>
 </ul>
 </div>
 <div class="rounded-xl bg-sage text-white p-4">
-<div class="text-[11px] font-bold tracking-widest text-white uppercase mb-2">第三層 B｜執業營養師（真人覆核 HITL）</div>
+<div class="text-[11px] font-bold tracking-widest text-white uppercase mb-2">第三層 B｜真人營養師把關（HITL）</div>
 <ul class="text-xs space-y-1.5 text-white/90">
 <li>• 高風險醫療議題攔截轉介</li>
 <li>• VIP 一對一營養諮詢</li>
@@ -886,19 +903,19 @@
 </div>
 <div class="flex justify-center text-muted"><i class="w-5 h-5" data-lucide="chevrons-down"></i></div>
 <div class="rounded-xl bg-white border border-hairline p-4">
-<div class="text-[11px] font-bold tracking-widest text-kelp uppercase mb-3">第四層｜統一數據平台與階梯變現</div>
+<div class="text-[11px] font-bold tracking-widest text-kelp uppercase mb-3">第四層｜整合會員資料、逐步開始收費</div>
 <div class="flex items-end gap-2 h-24">
 <div class="flex-1 rounded-t-lg bg-kelp/40 text-ocean text-[11px] font-semibold flex items-end justify-center pb-2 h-1/3">階段一：免費互動促復購</div>
 <div class="flex-1 rounded-t-lg bg-kelp/70 text-white text-[11px] font-semibold flex items-end justify-center pb-2 h-2/3">階段二：個人化定期購</div>
 <div class="flex-1 rounded-t-lg bg-ocean text-white text-[11px] font-semibold flex items-end justify-center pb-2 h-full">階段三：AI Plus 與 VIP 訂閱</div>
 </div>
-<div class="mt-3 text-[11px] text-muted flex items-center gap-1.5"><i class="w-3.5 h-3.5" data-lucide="refresh-cw"></i>數據回饋優化推薦：互動標籤持續回流第一層入口，形成價值飛輪</div>
+<div class="mt-3 text-[11px] text-muted flex items-center gap-1.5"><i class="w-3.5 h-3.5" data-lucide="refresh-cw"></i>會員互動資料會回頭優化推薦內容，越用越精準、越用越黏</div>
 </div>
 </div>
 </div>
 <!-- Pricing Tiers -->
 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-<h3 class="font-serif text-xl font-bold text-ocean">三階梯會員方案與定價心理學設計</h3>
+<h3 class="font-serif text-xl font-bold text-ocean">三種會員方案與定價設計</h3>
 <p class="text-xs text-muted max-w-md">先養信任與習慣（M1-M9）→ 再推定期購（M10-M18）→ 最後分級收費（M16-M36），避免在感知價值不足前過早築起付費牆。</p>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
@@ -950,7 +967,7 @@
 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
 <div>
 <div class="text-xs font-bold tracking-[0.2em] text-gold uppercase mb-2">05 / Tech Stack &amp; 3-Year TCO</div>
-<h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean">技術選型與三年總擁有成本（Tech TCO）</h2>
+<h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean">技術方案選擇與三年技術總花費（TCO）</h2>
 </div>
 <p class="text-sm text-muted max-w-md">
             以 LINE LIFF 為入口、多模型分流控管算力，混合式架構三年純技術 TCO NT$996 萬，在合規客製與投資效率間取得最佳平衡。
@@ -969,17 +986,17 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-12">
 <div class="bg-white rounded-2xl border border-hairline p-6 shadow-card">
 <div class="w-10 h-10 rounded-xl bg-ocean/10 text-ocean flex items-center justify-center mb-4"><i class="w-5 h-5" data-lucide="message-circle"></i></div>
-<h3 class="font-serif text-base font-bold text-ocean mb-2">入口：LINE LIFF／Mini App</h3><div class="mb-2"><div class="stat-block"><div class="font-num text-2xl font-bold text-kelp whitespace-nowrap">3%</div><div class="text-[11px] text-muted mt-0.5 leading-snug">2025 年後新 App 佔訂閱營收</div></div></div>
+<h3 class="font-serif text-base font-bold text-ocean mb-2">入口：LINE 內嵌網頁（LIFF）</h3><div class="mb-2"><div class="stat-block"><div class="font-num text-2xl font-bold text-kelp whitespace-nowrap">3%</div><div class="text-[11px] text-muted mt-0.5 leading-snug">2025 年後新 App 佔訂閱營收</div></div></div>
 <details class="more"><summary>展開說明</summary><div class="more-body"><p class="text-xs text-muted leading-relaxed">RevenueCat 報告顯示 2025 年後新 App 僅佔訂閱營收 3%，且 55% 的 3 天試用取消發生在下載當天。直接於 LINE 建置 LIFF，省去雙平台維護與商店抽成，串聯「對話諮詢 → 拍照打卡 → 官網結帳」。</p></div></details>
 </div>
 <div class="bg-white rounded-2xl border border-hairline p-6 shadow-card">
 <div class="w-10 h-10 rounded-xl bg-kelp/10 text-kelp flex items-center justify-center mb-4"><i class="w-5 h-5" data-lucide="git-fork"></i></div>
-<h3 class="font-serif text-base font-bold text-ocean mb-2">LLM 分層路由與 2027 調價預警</h3><div class="mb-2"><div class="stat-block"><div class="font-num text-2xl font-bold text-kelp whitespace-nowrap">≤ NT$9</div><div class="text-[11px] text-muted mt-0.5 leading-snug">每位月活躍用戶 AI 算力／月</div></div></div>
+<h3 class="font-serif text-base font-bold text-ocean mb-2">AI 模型分工省錢，並因應 2027 漲價</h3><div class="mb-2"><div class="stat-block"><div class="font-num text-2xl font-bold text-kelp whitespace-nowrap">≤ NT$9</div><div class="text-[11px] text-muted mt-0.5 leading-snug">每位活躍會員每月 AI 費用上限</div></div></div>
 <details class="more"><summary>展開說明</summary><div class="more-body"><p class="text-xs text-muted leading-relaxed">中階 gemini-3.8-flash 2027/1/1 起標準費率翻倍（US$1.50／US$7.50 每百萬 tokens）。內建「意圖分流路由器＋語意快取」：80% 常規問答導向 Flash-Lite 與快取知識庫，20% 影像與健檢 OCR 交高階模型，將算力成本控管在 <strong class="text-ocean whitespace-nowrap">NT$9／MAU／月</strong> 以內。</p></div></details>
 </div>
 <div class="bg-white rounded-2xl border border-hairline p-6 shadow-card">
 <div class="w-10 h-10 rounded-xl bg-gold/15 text-gold flex items-center justify-center mb-4"><i class="w-5 h-5" data-lucide="send"></i></div>
-<h3 class="font-serif text-base font-bold text-ocean mb-2">LINE 2026 新制分眾推播節流</h3><div class="mb-2"><div class="stat-block"><div class="font-num text-2xl font-bold text-kelp whitespace-nowrap">−69%</div><div class="text-[11px] text-muted mt-0.5 leading-snug">分眾推播後單月訊息費</div></div></div>
+<h3 class="font-serif text-base font-bold text-ocean mb-2">LINE 2026 新收費：分眾發訊息更省</h3><div class="mb-2"><div class="stat-block"><div class="font-num text-2xl font-bold text-kelp whitespace-nowrap">−69%</div><div class="text-[11px] text-muted mt-0.5 leading-snug">改成分眾發送後的單月訊息費</div></div></div>
 <details class="more"><summary>展開說明</summary><div class="more-body"><p class="text-xs text-muted leading-relaxed">高用量方案改採超額階梯費率（前 5 萬則每則 NT$0.20）。以分眾推播取代全體群發，單月訊息費可由 NT$15,450 大幅降至 <strong class="text-ocean">NT$4,800（節省約 69%）</strong>。</p></div></details>
 </div>
 </div>
@@ -987,7 +1004,7 @@
 <div class="bg-white rounded-2xl border border-hairline p-6 sm:p-8 shadow-card mb-8">
 <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-6">
 <div>
-<h3 class="font-serif text-xl font-bold text-ocean">三大建置路線三年純技術 TCO 對比</h3>
+<h3 class="font-serif text-xl font-bold text-ocean">三種建置方式：三年技術總花費比較</h3>
 <p class="text-xs text-muted mt-1">單位：NT$萬元｜僅計入純技術總擁有成本，不含內部營養師治理團隊（HITL）薪資與行銷推廣預算</p>
 </div>
 <span class="text-xs px-3 py-1 rounded-full bg-sage/10 text-sage font-semibold self-start">建議：混合式架構</span>
@@ -1016,10 +1033,10 @@
 <div class="p-6 rounded-2xl bg-goldLight/60 border border-gold/30">
 <div class="flex items-center gap-2.5 text-ocean font-serif font-bold text-base mb-2">
 <i class="w-5 h-5 text-gold" data-lucide="users-round"></i>
-            如實編列「真人治理團隊」避免隱性缺口
-          </div><div class="my-3 flex flex-wrap gap-6"><div class="stat-block"><div class="font-num text-2xl font-bold text-gold whitespace-nowrap">NT$8.0 萬</div><div class="text-[11px] text-muted mt-0.5 leading-snug">每位營養師實質月成本</div></div><div class="stat-block"><div class="font-num text-2xl font-bold text-gold whitespace-nowrap">1 → 2 → 3 名</div><div class="text-[11px] text-muted mt-0.5 leading-snug">Y1–Y3 專任營養師</div></div><div class="stat-block"><div class="font-num text-2xl font-bold text-gold whitespace-nowrap">NT$2,104 萬</div><div class="text-[11px] text-muted mt-0.5 leading-snug">三年全口徑總投入</div></div></div>
+            營養師人力成本全數計入，不留隱藏支出
+          </div><div class="my-3 flex flex-wrap gap-6"><div class="stat-block"><div class="font-num text-2xl font-bold text-gold whitespace-nowrap">NT$8.0 萬</div><div class="text-[11px] text-muted mt-0.5 leading-snug">每位營養師實質月成本</div></div><div class="stat-block"><div class="font-num text-2xl font-bold text-gold whitespace-nowrap">1 → 2 → 3 名</div><div class="text-[11px] text-muted mt-0.5 leading-snug">Y1–Y3 專任營養師</div></div><div class="stat-block"><div class="font-num text-2xl font-bold text-gold whitespace-nowrap">NT$2,104 萬</div><div class="text-[11px] text-muted mt-0.5 leading-snug">三年總投入</div></div></div>
 <details class="more"><summary>展開說明</summary><div class="more-body"><p class="text-xs text-ink leading-relaxed">
-            參照 104 薪資情報（批發零售營養師月均薪 NT$5.3 萬，含雇主法定負擔實質成本約 <strong>NT$8.0 萬/月</strong>），模型完整編列 Y1: 1 名、Y2: 2 名、Y3: 3 名專任執業營養師與推廣預算，使三年全口徑總投入為 <strong>NT$2,104 萬</strong>。
+            參照 104 薪資情報（批發零售營養師月均薪 NT$5.3 萬，含雇主法定負擔實質成本約 <strong>NT$8.0 萬/月</strong>），模型完整編列 Y1: 1 名、Y2: 2 名、Y3: 3 名專任執業營養師與推廣預算，使三年總投入為 <strong>NT$2,104 萬</strong>。
           </p></div></details>
 </div>
 </div>
@@ -1030,7 +1047,7 @@
 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
 <div>
 <div class="text-xs font-bold tracking-[0.2em] text-gold uppercase mb-2">05B / App Feasibility &amp; Dual-Track Evolution</div>
-<h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean">企業專屬 App 取代 LINE 之可行性評估與雙軌演進</h2>
+<h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean">要不要用自家 App 取代 LINE？</h2>
 </div>
 <p class="text-sm text-muted max-w-md">
             Day 1 以 App 取代 LINE（方案 B）將使資金缺口擴大 2.45 倍至 -NT$1,090 萬、ROI 驟降至 7.5%；最佳解方為「先 LINE 拉新、M19 推雙軌核心生態 App（方案 C）」。
@@ -1049,27 +1066,27 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-12">
 <div class="bg-white rounded-2xl border border-hairline p-5 shadow-card">
 <div class="flex items-center justify-between text-xs font-bold text-vermilion mb-2">
-<span>阻力 01 · 入會與卸載斷崖</span>
+<span>阻力 01 · 願意下載的人少、很快被刪</span>
 <i class="w-4 h-4" data-lucide="phone-off"></i>
 </div>
-<div class="font-num text-xl xl:text-2xl font-bold text-ocean">8 倍落差 / 46.1% 卸載</div>
+<div class="font-num text-xl xl:text-2xl font-bold text-ocean">差 8 倍 / 46.1% 被刪除</div>
 <details class="more"><summary>展開說明</summary><div class="more-body"><p class="text-xs text-muted mt-2 leading-relaxed">
               門市現場 App 下載配合率僅約 <strong>5%</strong>（LINE 掃碼達 30%-50%）；Android 30 天內平均 <strong>46.1%</strong> 卸載、D30 留存僅約 <strong>6%</strong>。單店日邀 1,000 人 30 天後 App 僅剩約 90 人可觸達，遠遜於 LINE 掃碼逾萬好友。
             </p></div></details>
 </div>
 <div class="bg-white rounded-2xl border border-hairline p-5 shadow-card">
 <div class="flex items-center justify-between text-xs font-bold text-vermilion mb-2">
-<span>阻力 02 · 推播迷思與簡訊成本</span>
+<span>阻力 02 · App 通知多數收不到，仍得花簡訊費</span>
 <i class="w-4 h-4" data-lucide="bell-off"></i>
 </div>
-<div class="font-num text-xl xl:text-2xl font-bold text-ocean">36% / 33.2% 許可率</div>
+<div class="font-num text-xl xl:text-2xl font-bold text-ocean">僅 36%／33.2%<span class="text-sm font-medium text-muted ml-1 whitespace-nowrap">開通知</span></div>
 <details class="more"><summary>展開說明</summary><div class="more-body"><p class="text-xs text-muted mt-2 leading-relaxed">
               購物類 App 通知許可率僅 36%（Android）與 33.2%（iOS），喚醒沉睡會員仍需花費 <strong>NT$0.75-1.20/則</strong>簡訊；精準分眾月推 4 次下需逾 <strong>83,333 名</strong>活躍推播會員，省下的 LINE 費才打平 App 每年約 NT$60 萬基礎 OS 維運費。
             </p></div></details>
 </div>
 <div class="bg-white rounded-2xl border border-hairline p-5 shadow-card">
 <div class="flex items-center justify-between text-xs font-bold text-gold mb-2">
-<span>阻力 03 · 60+ 壯世代數位門檻</span>
+<span>阻力 03 · 長輩下載 App 門檻高</span>
 <i class="w-4 h-4" data-lucide="accessibility"></i>
 </div>
 <div class="font-num text-xl xl:text-2xl font-bold text-ocean">20.8 萬長者 LINE 經驗</div>
@@ -1079,10 +1096,10 @@
 </div>
 <div class="bg-white rounded-2xl border border-hairline p-5 shadow-card">
 <div class="flex items-center justify-between text-xs font-bold text-kelp mb-2">
-<span>阻力 04 · 雙平台 IAP 抽成與審查</span>
+<span>阻力 04 · 蘋果／Google 抽成與審查</span>
 <i class="w-4 h-4" data-lucide="shield-check"></i>
 </div>
-<div class="font-num text-xl xl:text-2xl font-bold text-ocean">15% - 30% IAP 抽成</div>
+<div class="font-num text-xl xl:text-2xl font-bold text-ocean">抽成 15% - 30%</div>
 <details class="more"><summary>展開說明</summary><div class="more-body"><p class="text-xs text-muted mt-2 leading-relaxed">
               App 內數位訂閱須走 Apple/Google IAP，若 AI Plus（NT$299/月）承受 15% IAP 抽成，純訂閱 LTV/CAC 將由 3.27x 跌落至 <strong>1.51x</strong>（跌破健康線），且須嚴守 Apple 1.4.1 健康審查與 5.1.3 HealthKit 數據隔離。
             </p></div></details>
@@ -1130,15 +1147,15 @@
 <div class="bg-white rounded-2xl border border-hairline p-6 sm:p-8 shadow-card mb-12">
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-hairline pb-5 mb-6">
 <div>
-<h3 class="font-serif text-xl font-bold text-ocean">三大生態圈架構 36 個月財務與營運量化對決</h3>
+<h3 class="font-serif text-xl font-bold text-ocean">三種做法：36 個月財務比較</h3>
 <p class="text-xs text-muted mt-1">方案 A：純 LINE OA + LIFF｜方案 B：Day 1 企業 App 取代 LINE｜方案 C：雙軌演進（前 18 月 LINE 拉新、M19 推雙軌核心生態 App）</p>
 </div>
 <div class="inline-flex flex-wrap bg-washi p-1 rounded-3xl border border-hairline self-start">
 <button class="arch-tab whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold bg-ocean text-white transition" id="btn-arch-jcurve" onclick="switchArchChart('jcurve')">
-                季度累計現金流軌跡
+                每季累計賺賠
               </button>
 <button class="arch-tab whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold text-muted hover:text-ocean transition" id="btn-arch-metrics" onclick="switchArchChart('metrics')">
-                3 年淨現金流 / NPV / 缺口
+                三年淨賺／現值／最多墊多少
               </button>
 </div>
 </div>
@@ -1235,7 +1252,7 @@
 <td class="py-2.5 px-5 text-right bg-sage/5 font-semibold text-ocean">23,400 / 1,790</td>
 </tr>
 <tr>
-<td class="py-2.5 px-5 text-ink">專案總資本支出 (CAPEX) / 三年全口徑總投入（NT$M）</td>
+<td class="py-2.5 px-5 text-ink">專案總資本支出 (CAPEX) / 三年總投入（NT$M）</td>
 <td class="py-2.5 px-4 text-right">4.20 / 21.04</td>
 <td class="py-2.5 px-4 text-right">7.40 / 25.18</td>
 <td class="py-2.5 px-5 text-right bg-sage/5">6.60 / 24.72</td>
@@ -1253,7 +1270,7 @@
 <td class="py-2.5 px-5 text-right bg-sage/5 font-bold text-sage">86.6%</td>
 </tr>
 <tr>
-<td class="py-2.5 px-5 text-ink">三年累計淨現金流 / 專案最高累計資金缺口（NT$M）</td>
+<td class="py-2.5 px-5 text-ink">三年累計淨現金流（淨賺） / 專案最高累計資金缺口（NT$M）</td>
 <td class="py-2.5 px-4 text-right font-semibold">+24.70 / -4.45</td>
 <td class="py-2.5 px-4 text-right text-vermilion font-semibold">+1.89 / -10.90</td>
 <td class="py-2.5 px-5 text-right bg-sage/5 font-bold text-sage">+27.66 / -4.89</td>
@@ -1287,7 +1304,7 @@
 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
 <div>
 <div class="text-xs font-bold tracking-[0.2em] text-gold uppercase mb-2">06 / CFO Financial Model</div>
-<h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean">單位經濟躍升、36 個月現金流與壓力測試</h2>
+<h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean">每位會員的獲利、36 個月現金流與情境試算</h2>
 </div>
 <p class="text-sm text-muted max-w-md">
             採用 24 個月折現邊際毛利（8% WACC）與 65% 既有銷售侵蝕扣除，驗證專案在保守情境下仍具正向報酬。
@@ -1297,8 +1314,8 @@
 <div class="chapter-summary mb-10 rounded-2xl border border-hairline border-l-4 border-l-gold bg-white/80 p-5 sm:p-6 shadow-card">
 <div class="flex items-center gap-2 text-xs font-bold tracking-widest text-gold uppercase mb-3"><i class="w-4 h-4" data-lucide="sparkles"></i>本章重點</div>
 <ol class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-5 text-sm text-ink leading-relaxed">
-<li class="flex items-start gap-2.5"><span class="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-ocean text-white text-[11px] font-bold flex items-center justify-center">1</span><span>基準情境三年累計淨現金流 +NT$2,470 萬、ROI 117.4%，M10 單月損平、M22 累計回本。</span></li>
-<li class="flex items-start gap-2.5"><span class="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-ocean text-white text-[11px] font-bold flex items-center justify-center">2</span><span>保守情境（採納與轉化 -30%）仍有 +NT$816 萬淨現金流，於第 29 個月回本。</span></li>
+<li class="flex items-start gap-2.5"><span class="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-ocean text-white text-[11px] font-bold flex items-center justify-center">1</span><span>基準情境三年累計淨現金流（淨賺） +NT$2,470 萬、ROI 117.4%，M10 單月損平、M22 累計回本。</span></li>
+<li class="flex items-start gap-2.5"><span class="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-ocean text-white text-[11px] font-bold flex items-center justify-center">2</span><span>保守情境（採納與轉化 -30%）仍有 +NT$816 萬淨現金流，於第 29 個月回本。</span></li>
 <li class="flex items-start gap-2.5"><span class="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-ocean text-white text-[11px] font-bold flex items-center justify-center">3</span><span>約 1,334 名 AI Plus ＋ 444 名 VIP 付費會員，即可讓訂閱毛利 100% 支撐營運團隊（計算方式見本章模擬器）。</span></li>
 </ol>
 </div>
@@ -1306,15 +1323,15 @@
 <div class="bg-washi rounded-2xl border border-hairline p-6 sm:p-8 mb-12">
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
 <div>
-<h3 class="font-serif text-xl font-bold text-ocean">單位經濟效益 (Unit Economics) 結構性躍升</h3>
+<h3 class="font-serif text-xl font-bold text-ocean">每位會員帶來的價值大幅提升（單位經濟）</h3>
 <p class="text-xs text-muted mt-1">24M 折現 LTV 放大逾 12 倍，LTV/CAC 全面跨越 3.0x 產業健康門檻</p>
 </div>
 <div class="inline-flex flex-wrap bg-white p-1 rounded-3xl border border-hairline self-start">
 <button class="unit-tab whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold bg-ocean text-white transition" id="btn-unit-ltv" onclick="switchUnitChart('ltv')">
-                LTV vs CAC (NT$)
+                會員價值 vs 獲客成本
               </button>
 <button class="unit-tab whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold text-muted hover:text-ocean transition" id="btn-unit-ratio" onclick="switchUnitChart('ratio')">
-                LTV/CAC 倍數與回本週期
+                價值是成本幾倍、幾個月回本
               </button>
 </div>
 </div>
@@ -1423,7 +1440,7 @@
 <div class="mb-12">
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
 <div>
-<h3 class="font-serif text-xl font-bold text-ocean">36 個月現金流軌跡、營收轉型與三情境壓力測試</h3>
+<h3 class="font-serif text-xl font-bold text-ocean">36 個月現金流與三種情境試算</h3>
 <p class="text-xs text-muted mt-1">點選下方情境切換器，即時檢視保守、基準與樂觀情境的關鍵財務指標</p>
 </div>
 <!-- Scenario Selector -->
@@ -1446,7 +1463,7 @@
 <div class="font-num text-xl sm:text-2xl font-bold text-ocean mt-1 tabular-nums" id="kpi-rev">NT$65.57M</div>
 </div>
 <div class="bg-washi rounded-xl p-4 border border-hairline">
-<div class="text-[11px] text-muted">三年累計淨現金流</div>
+<div class="text-[11px] text-muted">三年累計淨現金流（淨賺）</div>
 <div class="font-num text-xl sm:text-2xl font-bold text-sage mt-1 tabular-nums" id="kpi-cf">+NT$24.70M</div>
 </div>
 <div class="bg-washi rounded-xl p-4 border border-hairline">
@@ -1454,7 +1471,7 @@
 <div class="font-num text-xl sm:text-2xl font-bold text-vermilion mt-1 tabular-nums" id="kpi-gap">-NT$4.45M</div>
 </div>
 <div class="bg-washi rounded-xl p-4 border border-hairline">
-<div class="text-[11px] text-muted">單月損平 / 累計回本</div>
+<div class="text-[11px] text-muted">單月不虧／累計回本</div>
 <div class="font-num text-lg sm:text-xl font-bold text-ocean mt-1 tabular-nums" id="kpi-be">M10 / M22</div>
 </div>
 <div class="col-span-2 lg:col-span-1 bg-ocean text-white rounded-xl p-4">
@@ -1465,8 +1482,8 @@
 <!-- Charts Row: J-Curve + Revenue Mix -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
 <div class="lg:col-span-7 bg-white rounded-2xl border border-hairline p-6 shadow-card">
-<h4 class="font-serif text-base font-bold text-ocean mb-1">基準情境季度累計淨現金流 (J-Curve)</h4>
-<p class="text-xs text-muted mb-4">單位：NT$百萬元｜資金缺口谷底發生於 Y1Q3 (-4.45M)，M22 翻正</p>
+<h4 class="font-serif text-base font-bold text-ocean mb-1">每季累計賺賠（先虧後賺的 J 型曲線）</h4>
+<p class="text-xs text-muted mb-4">單位：NT$百萬元｜最多需先墊錢的時點在第 1 年第 3 季（-4.45M），第 22 個月回本</p>
 <div class="h-[270px] relative">
 <canvas id="jCurveChart"></canvas>
 </div>
@@ -1481,7 +1498,7 @@
 </div>
 <!-- Sensitivity Horizontal Bar Chart -->
 <div class="bg-white rounded-2xl border border-hairline p-6 shadow-card">
-<h4 class="font-serif text-base font-bold text-ocean mb-1">三情境三年累計淨現金流敏感度比較（單位：NT$百萬元）</h4>
+<h4 class="font-serif text-base font-bold text-ocean mb-1">三種情境的三年累計淨賺比較（單位：NT$百萬元）</h4>
 <p class="text-xs text-muted mb-4">即便在採納與轉化下修約 30% 的保守情境，專案仍可於第 29 個月回本並實現 40.6% ROI</p>
 <div class="h-[240px] sm:h-[200px] relative">
 <canvas id="sensitivityChart"></canvas>
@@ -1493,7 +1510,7 @@
 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/15 pb-5 mb-6">
 <div>
 <div class="text-xs font-bold tracking-widest text-gold uppercase">Interactive Simulator</div>
-<h3 class="font-serif text-xl font-bold text-white mt-1">獨立收費自負盈虧門檻檢核（M36 單月試算）</h3>
+<h3 class="font-serif text-xl font-bold text-white mt-1">光靠會員費能不能養活團隊？（第 36 個月單月試算）</h3>
 <p class="text-xs text-white/75 mt-1">驗證純靠「AI Plus ＋ VIP 雙軌」訂閱毛利，獨立覆蓋整個虛擬營養師營運團隊單月總支出（NT$66.2 萬）之比例</p>
 </div>
 <div class="flex flex-wrap gap-2">
@@ -1513,28 +1530,28 @@
 <span>AI Plus 付費會員數 <span class="text-xs text-white/65">(月毛利 NT$230/人)</span></span>
 <span class="font-num font-bold text-gold" id="sim-plus-val">1,050 人</span>
 </div>
-<input class="w-full" id="sim-plus" max="2500" min="200" oninput="updateSimulator()" step="1" type="range" value="1050"/>
+<input class="w-full" id="sim-plus" max="2500" min="0" aria-label="AI Plus 付費會員數" oninput="updateSimulator()" step="1" type="range" value="1050"/>
 </div>
 <div>
 <div class="flex justify-between text-sm mb-2">
 <span>VIP 雙軌營養師會員數 <span class="text-xs text-white/65">(月毛利 NT$800/人)</span></span>
 <span class="font-num font-bold text-gold" id="sim-vip-val">336 人</span>
 </div>
-<input class="w-full" id="sim-vip" max="1000" min="50" oninput="updateSimulator()" step="2" type="range" value="336"/>
+<input class="w-full" id="sim-vip" max="1000" min="0" aria-label="VIP 付費會員數" oninput="updateSimulator()" step="1" type="range" value="336"/>
 </div>
 <details class="more more-dark"><summary>計算說明</summary><div class="more-body"><p class="text-xs text-white/70 leading-relaxed">
-                *註：M36 營運團隊（含 3 名專任執業營養師、雲端算力、資安維護、CRM 授權與推廣）單月固定與變動總支出為 <strong>NT$66.2 萬</strong>。約 1,334 名 AI Plus ＋ 444 名 VIP（合計 1,778 人，佔 60,000 名 LINE 綁定會員不到 3%），即可實現 100% 獨立獲利。<br/><span class="text-white/55">＊計算方式：VIP 444 人 × NT$800 = NT$355,200；剩餘缺口 NT$662,000 − 355,200 = NT$306,800，÷ NT$230 ≈ 1,333.9，無條件進位為 1,334 人。原報告寫 1,333 人（合計 1,777 人），依每人月毛利 NT$230 試算仍差 NT$210 才達 100%。</span>
+                *註：M36 營運團隊（含 3 名專任執業營養師、雲端算力、資安維護、CRM 授權與推廣）單月固定與變動總支出為 <strong>NT$66.2 萬</strong>。約 1,334 名 AI Plus ＋ 444 名 VIP（合計 1,778 人，佔 60,000 名 LINE 綁定會員不到 3%），即可實現 100% 營運成本覆蓋。<br/><span class="text-white/55">＊計算方式：VIP 444 人 × NT$800 = NT$355,200；剩餘缺口 NT$662,000 − 355,200 = NT$306,800，÷ NT$230 ≈ 1,333.9，無條件進位為 1,334 人。原報告寫 1,333 人（合計 1,777 人），依每人月毛利 NT$230 試算仍差 NT$210 才達 100%。</span>
 </p></div></details>
 </div>
 <!-- Live Gauge Output -->
 <div class="lg:col-span-6 bg-white/10 rounded-2xl p-6 border border-white/15">
 <div class="grid grid-cols-2 gap-4 mb-5">
 <div>
-<div class="text-xs text-white/70">單月純訂閱服務毛利</div>
+<div class="text-xs text-white/70">每月會員費毛利</div>
 <div class="font-num text-2xl sm:text-3xl font-bold text-white tabular-nums mt-1" id="sim-gp">NT$51.0 萬</div>
 </div>
 <div>
-<div class="text-xs text-white/70">覆蓋營運團隊 OPEX 比例</div>
+<div class="text-xs text-white/70">可支付營運成本的比例</div>
 <div class="font-num text-2xl sm:text-3xl font-bold text-gold tabular-nums mt-1" id="sim-cov">77.0%</div>
 </div>
 </div>
@@ -1544,11 +1561,12 @@
 </div>
 <div class="flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-white/75">
 <span>合計付費訂戶：<strong class="text-white" id="sim-total-users">1,386 人</strong>（佔 6 萬會員 <span id="sim-pen">2.31%</span>）</span>
-<span class="font-semibold text-gold whitespace-nowrap" id="sim-status">尚差 NT$15.2 萬達獨立損平</span>
+<span class="font-semibold text-gold whitespace-nowrap" id="sim-status">距離打平還差 NT$15.2 萬</span>
 </div>
 </div>
 </div>
 </div>
+<p class="text-xs text-muted mb-4">模型提醒：情境按鈕切換預先計算的結果；滑桿僅試算 M36 會員費毛利覆蓋率，不會重新計算三年現金流。營運成本與每人毛利的成本歸屬須由財務確認，避免重複扣除營養師等成本。</p>
 <!-- PART 6D: Annual Financial Summary Table -->
 <details class="more more-block"><summary>展開：基準情境年度財務模型彙總表</summary><div class="more-body"><p class="table-hint sm:hidden text-[11px] text-muted mb-1.5 flex items-center gap-1"><i class="w-3.5 h-3.5" data-lucide="move-horizontal"></i>表格可左右滑動查看完整內容</p><div class="overflow-x-auto custom-scroll bg-white rounded-2xl border border-hairline shadow-card">
 <div class="px-6 py-4 border-b border-hairline bg-washi/60 flex items-center justify-between">
@@ -1654,7 +1672,7 @@
 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
 <div>
 <div class="text-xs font-bold tracking-[0.2em] text-gold uppercase mb-2">07 / Execution &amp; Governance</div>
-<h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean">18 個月 Stage-Gate 落地路徑與北極星 KPI 儀表板</h2>
+<h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean">18 個月分階段執行與核心指標</h2>
 </div>
 <p class="text-sm text-muted max-w-md">
             採「階段關卡審核制」，唯有前階段達成合規、留存與信任指標，方核准釋出下一階段開發預算與收費功能。
@@ -1672,7 +1690,7 @@
 <!-- Stage-Gate Roadmap: Vertical Stepper -->
 <div class="bg-white rounded-2xl border border-hairline p-5 sm:p-8 shadow-card mb-10">
 <div class="mb-6">
-<h3 class="font-serif text-lg font-bold text-ocean">Stage-Gate 分期導入里程碑與過關條件</h3>
+<h3 class="font-serif text-lg font-bold text-ocean">分階段過關制（Stage-Gate）：每一步與過關條件</h3>
 <p class="text-xs text-muted">跨部門治理：總經理室專案委員會 ＋ 執業營養師與法務「合規一票否決權 (Compliance Veto)」｜每一步須達成過關條件，才釋出下一階段預算</p>
 </div>
 <ol class="relative border-l-2 border-hairline ml-4 space-y-8">
@@ -1726,8 +1744,8 @@
 <p class="table-hint sm:hidden text-[11px] text-muted mb-1.5 flex items-center gap-1"><i class="w-3.5 h-3.5" data-lucide="move-horizontal"></i>表格可左右滑動查看完整內容</p>
 <div class="overflow-x-auto custom-scroll bg-white rounded-2xl border border-hairline shadow-card">
 <div class="px-6 py-4 border-b border-hairline bg-washi/60 flex items-center justify-between">
-<h3 class="font-serif text-base font-bold text-ocean">四維度北極星 KPI 每週追蹤儀表板</h3>
-<span class="text-xs px-2.5 py-0.5 rounded-full bg-ocean text-white">Weekly Governance</span>
+<h3 class="font-serif text-base font-bold text-ocean">四大核心指標（KPI）每週追蹤</h3>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-ocean text-white">每週追蹤</span>
 </div>
 <table class="w-full text-left border-collapse text-xs">
 <thead>
@@ -1778,7 +1796,7 @@
 <tr class="hover:bg-washi/50">
 <td class="py-3.5 px-6 whitespace-nowrap font-semibold text-sage">付費訂閱變現</td>
 <td class="py-3.5 px-4"><span class="inline-block whitespace-nowrap">活躍用戶付費轉化率 /</span><br/><span class="inline-block whitespace-nowrap">訂閱毛利覆蓋 OPEX 比</span></td>
-<td class="py-3.5 px-4 text-muted">蓄水期（未收費）</td>
+<td class="py-3.5 px-4 text-muted">累積會員期（尚未收費）</td>
 <td class="py-3.5 px-4 whitespace-nowrap font-num font-bold text-sage">合計 ≥ 6.6% / 覆蓋 ≥ 75%</td>
 <td class="py-3.5 px-6 text-muted">嚴密監控試用首日退訂率與續訂率，動態調整健康幣回饋與家庭共享訴求。</td>
 </tr>
@@ -1787,7 +1805,17 @@
 </div>
 </div>
 </section>
-</main>
+
+    <!-- GLOSSARY -->
+    <section id="glossary" class="py-16 sm:py-20 bg-white border-t border-hairline scroll-mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-xs font-bold tracking-[0.2em] text-gold uppercase mb-2">Glossary</div>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ocean mb-2">名詞小辭典</h2>
+        <p class="text-sm text-muted mb-8">內文中帶虛線底線的專業名詞，滑鼠移上去（手機點一下）即可看到說明。</p>
+        <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">LIFF</span>｜LINE 內嵌網頁</dt><dd class="text-xs text-muted mt-1 leading-relaxed">在 LINE 裡直接打開的品牌小程式，會員不用另外下載 App。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">RAG</span>｜查證式 AI 回答</dt><dd class="text-xs text-muted mt-1 leading-relaxed">AI 先查我們審核過的資料庫，再根據資料回答，降低亂編的風險。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">HITL</span>｜真人把關</dt><dd class="text-xs text-muted mt-1 leading-relaxed">AI 遇到個人化或高風險問題時，交由執業營養師覆核或接手。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">CAC</span>｜獲客成本</dt><dd class="text-xs text-muted mt-1 leading-relaxed">取得一位新會員平均要花的行銷與推廣費用。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">LTV</span>｜會員價值</dt><dd class="text-xs text-muted mt-1 leading-relaxed">一位會員在一段期間內帶來的毛利；本報告只算 24 個月並折算成現值。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">ARPU</span>｜每人月均營收</dt><dd class="text-xs text-muted mt-1 leading-relaxed">每位會員每個月平均貢獻的營收。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">ROI</span>｜投資報酬率</dt><dd class="text-xs text-muted mt-1 leading-relaxed">賺回的錢相對於投入金額的比例。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">NPV</span>｜淨現值</dt><dd class="text-xs text-muted mt-1 leading-relaxed">把未來賺的錢換算成今天的價值後，扣掉投入成本的淨額；大於 0 代表值得投資。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">WACC</span>｜資金成本率</dt><dd class="text-xs text-muted mt-1 leading-relaxed">把未來金額折算成現值時使用的利率，本報告採 8%。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">OPEX</span>｜營運支出</dt><dd class="text-xs text-muted mt-1 leading-relaxed">每月持續要付的費用，例如人事、雲端、授權與推廣。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">CAPEX</span>｜資本支出</dt><dd class="text-xs text-muted mt-1 leading-relaxed">一次性的系統建置投資。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">TCO</span>｜技術總花費</dt><dd class="text-xs text-muted mt-1 leading-relaxed">系統建置費加上三年維運費的總和。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">MAU</span>｜月活躍會員</dt><dd class="text-xs text-muted mt-1 leading-relaxed">一個月內至少使用一次的會員人數。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">D30</span>｜30 天留存率</dt><dd class="text-xs text-muted mt-1 leading-relaxed">開始使用 30 天後，仍持續使用的會員比例。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">SaaS</span>｜雲端套裝軟體</dt><dd class="text-xs text-muted mt-1 leading-relaxed">現成的線上軟體，按月或按年付授權費，客製彈性低。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">OCR</span>｜文字辨識</dt><dd class="text-xs text-muted mt-1 leading-relaxed">拍下紙本報告後，系統自動讀出上面的文字與數字。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">LLM</span>｜大型語言模型</dt><dd class="text-xs text-muted mt-1 leading-relaxed">像 ChatGPT、Gemini 這類能理解與產生文字的 AI。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">IAP</span>｜App 內購買</dt><dd class="text-xs text-muted mt-1 leading-relaxed">蘋果與 Google 規定的 App 內付費管道，會抽成 15–30%。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">OMO</span>｜線上線下整合</dt><dd class="text-xs text-muted mt-1 leading-relaxed">門市、藥局與網路消費都能累積在同一個會員帳號。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">CRM</span>｜會員管理系統</dt><dd class="text-xs text-muted mt-1 leading-relaxed">記錄會員資料、消費與互動的系統。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">API</span>｜系統串接接口</dt><dd class="text-xs text-muted mt-1 leading-relaxed">讓不同系統互相傳遞資料的接口。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">SaMD</span>｜醫療器材軟體</dt><dd class="text-xs text-muted mt-1 leading-relaxed">會做診斷、治療判斷或用藥建議的軟體，須經衛福部查驗登記。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">KPI</span>｜關鍵績效指標</dt><dd class="text-xs text-muted mt-1 leading-relaxed">用來追蹤專案是否達標的核心數字。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">FCR</span>｜一次解決率</dt><dd class="text-xs text-muted mt-1 leading-relaxed">會員的問題在第一次回覆就解決的比例。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">CSAT</span>｜顧客滿意度</dt><dd class="text-xs text-muted mt-1 leading-relaxed">會員對服務的滿意程度評分。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">NPS</span>｜淨推薦值</dt><dd class="text-xs text-muted mt-1 leading-relaxed">會員願意推薦給親友的程度。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">PII</span>｜個人識別資料</dt><dd class="text-xs text-muted mt-1 leading-relaxed">能認出是誰的資料，例如姓名、身分證字號、電話。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">Flutter</span>｜跨平台開發工具</dt><dd class="text-xs text-muted mt-1 leading-relaxed">寫一套程式就能同時做出 iPhone 與 Android App。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">HealthKit</span>｜蘋果健康資料</dt><dd class="text-xs text-muted mt-1 leading-relaxed">iPhone 與 Apple Watch 記錄的步數、睡眠、心率等資料。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">B2B2C</span>｜企業合作通路</dt><dd class="text-xs text-muted mt-1 leading-relaxed">透過企業或保險公司，把服務提供給他們的員工或客戶。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">EAP</span>｜員工健康方案</dt><dd class="text-xs text-muted mt-1 leading-relaxed">企業為員工提供的健康促進與關懷計畫。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">Stage-Gate</span>｜分階段過關制</dt><dd class="text-xs text-muted mt-1 leading-relaxed">每階段達到指定目標，才核准下一階段的預算。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">Churn</span>｜流失率</dt><dd class="text-xs text-muted mt-1 leading-relaxed">每月退訂或停止使用的會員比例。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">M10、M22、M36</span>｜專案月份</dt><dd class="text-xs text-muted mt-1 leading-relaxed">專案啟動後的第 10、22、36 個月；Y1Q3 指第 1 年第 3 季。</dd></div><div class="rounded-xl bg-white border border-hairline p-4"><dt class="text-sm font-bold text-ocean"><span class="font-num">營收單位 M</span>｜百萬元</dt><dd class="text-xs text-muted mt-1 leading-relaxed">NT$24.70M 即新台幣 2,470 萬元。</dd></div></dl>
+      </div>
+    </section>
+<section id="decision-v3" class="scroll-mt-24 border-b border-hairline"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="text-xs text-gold font-bold uppercase">V3.0 / Decision Lab</div><h2 class="font-serif text-3xl text-ocean mb-4">高階主管決策儀表板｜36 個月動態模型</h2><p class="mb-5 text-muted">獨立探索模型，非原報告預測的重建。原報告數字保留供比較；以下參數可調，未經 CRM／ERP 驗證。會員採固定月新增及流失模型，M16 開始收費；產品增量營收按原報告年度基準平均分配，並依侵蝕率調整。</p><div class="bg-white rounded-2xl border border-hairline p-5"><div id="v3-inputs" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div><div class="flex flex-wrap gap-2 my-5"><button type="button" class="bg-ocean text-white rounded-lg px-4 py-2" id="v3-reset">恢復假設</button><button type="button" class="border rounded-lg px-4 py-2" id="v3-export">匯出逐月 CSV</button></div><div id="v3-error" role="alert" class="text-vermilion"></div><div id="v3-kpis" aria-live="polite" class="grid grid-cols-2 lg:grid-cols-4 gap-3 my-5"></div><div id="v3-plot" class="my-5"></div><p id="v3-note" class="text-sm text-muted"></p><details class="more"><summary>逐月明細與計算口徑</summary><div class="more-body overflow-x-auto"><p class="text-sm">金額為新台幣萬元。現金流＝產品增量毛利＋訂閱貢獻－營運成本－初始投入。訂閱貢獻採扣除變動成本後的每人毛利；固定營運成本不得重複包含相同成本。未計稅、營運資金、折舊及付款時間差。NPV 採月末折現，初始投入於 M0 支付。</p><table class="w-full text-sm"><thead><tr><th>月</th><th>Plus</th><th>VIP</th><th>增量營收</th><th>營運成本</th><th>淨流量</th><th>累計</th></tr></thead><tbody id="v3-rows"></tbody></table></div></details></div><h3 class="font-serif text-xl text-ocean mt-10 mb-3">研究證據與決策關卡</h3><p class="text-sm text-muted mb-4">以下為原報告來源索引與待辦，不代表已查證。搜尋入口不是原始文獻引用。</p><div class="overflow-x-auto"><table class="w-full text-sm bg-white"><thead><tr><th>主張</th><th>原報告來源／查核入口</th><th>狀態與驗收</th></tr></thead><tbody id="v3-evidence"></tbody></table></div></div></section></main>
 <!-- Back to Top -->
 <a aria-label="回到頂部" class="fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-40 w-11 h-11 rounded-full bg-ocean text-white shadow-cardHover flex items-center justify-center opacity-0 pointer-events-none translate-y-2 transition duration-300 hover:bg-kelp" href="#top" id="back-to-top"><i class="w-5 h-5" data-lucide="arrow-up"></i></a>
 <!-- Footer -->
@@ -1803,24 +1831,42 @@
 <i class="w-4 h-4" data-lucide="arrow-up"></i>
         回到頂部
       </a>
+      <a href="#glossary" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition shrink-0"><i data-lucide="book-open" class="w-4 h-4"></i>名詞小辭典</a>
 </div>
 </footer>
 <!-- Interactive Scripts: Mermaid, Chart.js, Scenario & Simulator Logic -->
 <script>
     // Initialize Lucide Icons
-    lucide.createIcons();
+    if (window.lucide) lucide.createIcons();
 
 
     // Mobile Menu Toggle
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
-    mobileMenuBtn.addEventListener('click', () => {
-      mobileMenu.classList.toggle('hidden');
-    });
+    function setMenu(open) {
+      mobileMenu.classList.toggle('hidden', !open);
+      mobileMenuBtn.setAttribute('aria-expanded', String(open));
+      mobileMenuBtn.setAttribute('aria-label', open ? '關閉選單' : '開啟選單');
+    }
+    mobileMenuBtn.setAttribute('aria-controls', 'mobile-menu');
+    setMenu(false);
+    mobileMenuBtn.addEventListener('click', () => setMenu(mobileMenu.classList.contains('hidden')));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) { setMenu(false); mobileMenuBtn.focus(); } });
     document.querySelectorAll('.mobile-nav-item').forEach(item => {
-      item.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      item.addEventListener('click', () => setMenu(false));
     });
 
+    // Chart failures must not disable the rest of the report.
+    function safeChart(ctx, config) {
+      try { if (window.Chart) return new window.Chart(ctx, config); } catch (err) { console.warn('Chart unavailable', err); }
+      const canvas = ctx.canvas;
+      canvas.hidden = true;
+      if (!canvas.parentElement.querySelector('.chart-fallback')) {
+        const msg = document.createElement('p'); msg.className = 'chart-fallback'; msg.textContent = '圖表暫時無法載入，請參閱本章文字及表格，或確認網路連線。'; canvas.after(msg);
+      }
+      return null;
+    }
+    if (window.Chart) {
     // Global Chart.js Defaults
     Chart.defaults.font.family = '"Inter", "Noto Sans TC", sans-serif';
     Chart.defaults.color = '#646A70';
@@ -1829,10 +1875,11 @@
     Chart.defaults.plugins.tooltip.cornerRadius = 10;
     if (window.innerWidth < 640) Chart.defaults.font.size = 11;
 
+    }
     // =========================================================================
     // CHART 1: Market Trust Gap (Panel A) & AI Payment Behavior (Panel B)
     // =========================================================================
-    new Chart(document.getElementById('marketTrustChart').getContext('2d'), {
+    safeChart(document.getElementById('marketTrustChart').getContext('2d'), {
       type: 'bar',
       data: {
         labels: [['使用 LINE', '（滲透率）'], ['購前閱讀產品', '分析與評價'], ['看過 Google', 'AI 摘要'], ['信任醫師／', '營養師／藥師'], ['點進 AI 摘要', '來源查證'], ['將 AI 列為健康', '行動前五大因素']],
@@ -1863,7 +1910,7 @@
     function buildAiCharts() {
       if (aiChartsBuilt) return;
       aiChartsBuilt = true;
-      new Chart(document.getElementById('aiFreeChart').getContext('2d'), {
+      safeChart(document.getElementById('aiFreeChart').getContext('2d'), {
         type: 'bar',
         data: {
           labels: [['認為免費額度', '已足夠'], ['遇降級轉用', '其他免費工具'], ['願付門檻低於', 'NT$500／月'], ['遇降級', '願升級付費']],
@@ -1885,7 +1932,7 @@
           }
         }
       });
-      new Chart(document.getElementById('aiPaidChart').getContext('2d'), {
+      safeChart(document.getElementById('aiPaidChart').getContext('2d'), {
         type: 'doughnut',
         data: {
           labels: ['願接受漲價 10%', '其他'],
@@ -1921,7 +1968,7 @@
     // =========================================================================
     // CHART 2: Billing Cycle vs Monthly-Equivalent Churn
     // =========================================================================
-    new Chart(document.getElementById('churnChart').getContext('2d'), {
+    safeChart(document.getElementById('churnChart').getContext('2d'), {
       type: 'bar',
       data: {
         labels: [['保健類訂閱', '（Recharge 2026）'], '純月繳', '季繳', ['年繳', '（月等效）']],
@@ -1950,7 +1997,7 @@
     // =========================================================================
     // CHART 2B: 3-Year Tech TCO by Build Route
     // =========================================================================
-    new Chart(document.getElementById('tcoChart').getContext('2d'), {
+    safeChart(document.getElementById('tcoChart').getContext('2d'), {
       type: 'bar',
       data: {
         labels: ['純套裝 SaaS', '建議混合式架構', '全客製自建'],
@@ -1986,7 +2033,7 @@
       if (archCompareChartInstance) archCompareChartInstance.destroy();
 
       if (mode === 'jcurve') {
-        archCompareChartInstance = new Chart(ctx, {
+        archCompareChartInstance = safeChart(ctx, {
           type: 'line',
           data: {
             labels: ['Y1Q1', 'Y1Q2', 'Y1Q3', 'Y1Q4', 'Y2Q1', 'Y2Q2', 'Y2Q3', 'Y2Q4', 'Y3Q1', 'Y3Q2', 'Y3Q3', 'Y3Q4'],
@@ -2038,7 +2085,7 @@
           }
         });
       } else {
-        archCompareChartInstance = new Chart(ctx, {
+        archCompareChartInstance = safeChart(ctx, {
           type: 'bar',
           data: {
             labels: ['方案 A：純 LINE + LIFF', '方案 B：Day 1 App 取代', '方案 C：雙軌演進（推薦）'],
@@ -2112,7 +2159,7 @@
       if (unitEconChartInstance) unitEconChartInstance.destroy();
 
       if (mode === 'ltv') {
-        unitEconChartInstance = new Chart(ctx, {
+        unitEconChartInstance = safeChart(ctx, {
           type: 'bar',
           data: {
             labels: unitLabels,
@@ -2146,7 +2193,7 @@
         });
       } else {
         const paybacks = ['4.9 月', '3.4 月', '1.3 月', '4.1 月', '2.2 月', '1.9 月', '1.2 月'];
-        unitEconChartInstance = new Chart(ctx, {
+        unitEconChartInstance = safeChart(ctx, {
           type: 'bar',
           data: {
             labels: unitLabels,
@@ -2216,7 +2263,7 @@
     // =========================================================================
     // CHART 5: 36-Month J-Curve, Revenue Mix & Sensitivity Stress Test
     // =========================================================================
-    new Chart(document.getElementById('jCurveChart').getContext('2d'), {
+    safeChart(document.getElementById('jCurveChart').getContext('2d'), {
       type: 'line',
       data: {
         labels: ['Y1Q1', 'Y1Q2', 'Y1Q3', 'Y1Q4', 'Y2Q1', 'Y2Q2', 'Y2Q3', 'Y2Q4', 'Y3Q1', 'Y3Q2', 'Y3Q3', 'Y3Q4'],
@@ -2253,7 +2300,7 @@
       }
     });
 
-    new Chart(document.getElementById('revMixChart').getContext('2d'), {
+    safeChart(document.getElementById('revMixChart').getContext('2d'), {
       type: 'bar',
       data: {
         labels: ['第一年 (Y1)\n3.53M', '第二年 (Y2)\n19.41M', '第三年 (Y3)\n42.63M'],
@@ -2277,7 +2324,7 @@
       }
     });
 
-    const sensitivityChart = new Chart(document.getElementById('sensitivityChart').getContext('2d'), {
+    const sensitivityChart = safeChart(document.getElementById('sensitivityChart').getContext('2d'), {
       type: 'bar',
       data: {
         labels: [['保守情境', '（採納／轉化 -30%）'], ['基準情境', '（Base Case）'], ['樂觀情境', '（採納／轉化 +30%）']],
@@ -2326,6 +2373,7 @@
 
     function selectScenario(key) {
       const s = scenarios[key];
+      if (!s) return;
       document.getElementById('kpi-rev').textContent = s.rev;
       document.getElementById('kpi-cf').textContent = s.cf;
       document.getElementById('kpi-gap').textContent = s.gap;
@@ -2370,12 +2418,12 @@
         statusEl.className = 'font-semibold text-emerald-300 whitespace-nowrap';
         const diff = monthlyGP - M36_OPEX;
         const surplus = diff < 10000 ? null : (diff / 10000).toFixed(1);
-        statusEl.textContent = surplus === null ? `已達 100% 獨立獲利（月淨賺 +NT$${diff.toLocaleString()}\u00a0元）` : `已達 100% 獨立獲利（月淨賺 +NT$${surplus}\u00a0萬）`;
+        statusEl.textContent = surplus === null ? `已達營運成本覆蓋門檻（月毛利餘額 +NT$${diff.toLocaleString()}\u00a0元）` : `已達營運成本覆蓋門檻（月毛利餘額 +NT$${surplus}\u00a0萬）`;
       } else {
         bar.className = 'h-full bg-gold transition-all duration-300 rounded-full';
         statusEl.className = 'font-semibold text-gold whitespace-nowrap';
         const gap = ((M36_OPEX - monthlyGP) / 10000).toFixed(1);
-        statusEl.textContent = `尚差 NT$${gap}\u00a0萬達獨立損平`;
+        statusEl.textContent = `距離打平還差 NT$${gap}\u00a0萬`;
       }
     }
 
@@ -2403,10 +2451,13 @@
 
     // Print / Save as PDF: build hidden Panel B charts and resize all charts to the print width
     function resizeAllCharts() {
-      Object.values(Chart.instances).forEach(c => c.resize());
+      if (window.Chart) Object.values(Chart.instances).forEach(c => c.resize());
     }
     let closedForPrint = [];
+    let printing = false;
     window.addEventListener('beforeprint', () => {
+      if (printing) return;
+      printing = true;
       closedForPrint = [...document.querySelectorAll('details:not([open])')];
       closedForPrint.forEach(d => d.open = true);
       buildAiCharts(); resizeAllCharts();
@@ -2414,6 +2465,7 @@
     window.addEventListener('afterprint', () => {
       closedForPrint.forEach(d => d.open = false);
       closedForPrint = [];
+      printing = false;
       resizeAllCharts();
     });
 
@@ -2423,7 +2475,7 @@
     window.addEventListener('scroll', () => {
       let current = '';
       sections.forEach(sec => {
-        const top = sec.offsetTop - 120;
+        const top = sec.getBoundingClientRect().top + window.scrollY - 120;
         if (window.scrollY >= top) current = sec.getAttribute('id');
       });
       navLinks.forEach(link => {
@@ -2433,6 +2485,66 @@
         }
       });
     });
+
+    // Glossary: mark first occurrence of each term per section, show plain-language tooltip
+    const GLOSSARY = {"LIFF": ["LINE 內嵌網頁", "在 LINE 裡直接打開的品牌小程式，會員不用另外下載 App。"], "RAG": ["查證式 AI 回答", "AI 先查我們審核過的資料庫，再根據資料回答，降低亂編的風險。"], "HITL": ["真人把關", "AI 遇到個人化或高風險問題時，交由執業營養師覆核或接手。"], "CAC": ["獲客成本", "取得一位新會員平均要花的行銷與推廣費用。"], "LTV": ["會員價值", "一位會員在一段期間內帶來的毛利；本報告只算 24 個月並折算成現值。"], "ARPU": ["每人月均營收", "每位會員每個月平均貢獻的營收。"], "ROI": ["投資報酬率", "賺回的錢相對於投入金額的比例。"], "NPV": ["淨現值", "把未來賺的錢換算成今天的價值後，扣掉投入成本的淨額；大於 0 代表值得投資。"], "WACC": ["資金成本率", "把未來金額折算成現值時使用的利率，本報告採 8%。"], "OPEX": ["營運支出", "每月持續要付的費用，例如人事、雲端、授權與推廣。"], "CAPEX": ["資本支出", "一次性的系統建置投資。"], "TCO": ["技術總花費", "系統建置費加上三年維運費的總和。"], "MAU": ["月活躍會員", "一個月內至少使用一次的會員人數。"], "D30": ["30 天留存率", "開始使用 30 天後，仍持續使用的會員比例。"], "SaaS": ["雲端套裝軟體", "現成的線上軟體，按月或按年付授權費，客製彈性低。"], "OCR": ["文字辨識", "拍下紙本報告後，系統自動讀出上面的文字與數字。"], "LLM": ["大型語言模型", "像 ChatGPT、Gemini 這類能理解與產生文字的 AI。"], "IAP": ["App 內購買", "蘋果與 Google 規定的 App 內付費管道，會抽成 15–30%。"], "OMO": ["線上線下整合", "門市、藥局與網路消費都能累積在同一個會員帳號。"], "CRM": ["會員管理系統", "記錄會員資料、消費與互動的系統。"], "API": ["系統串接接口", "讓不同系統互相傳遞資料的接口。"], "SaMD": ["醫療器材軟體", "會做診斷、治療判斷或用藥建議的軟體，須經衛福部查驗登記。"], "KPI": ["關鍵績效指標", "用來追蹤專案是否達標的核心數字。"], "FCR": ["一次解決率", "會員的問題在第一次回覆就解決的比例。"], "CSAT": ["顧客滿意度", "會員對服務的滿意程度評分。"], "NPS": ["淨推薦值", "會員願意推薦給親友的程度。"], "PII": ["個人識別資料", "能認出是誰的資料，例如姓名、身分證字號、電話。"], "Flutter": ["跨平台開發工具", "寫一套程式就能同時做出 iPhone 與 Android App。"], "HealthKit": ["蘋果健康資料", "iPhone 與 Apple Watch 記錄的步數、睡眠、心率等資料。"], "B2B2C": ["企業合作通路", "透過企業或保險公司，把服務提供給他們的員工或客戶。"], "EAP": ["員工健康方案", "企業為員工提供的健康促進與關懷計畫。"], "Stage-Gate": ["分階段過關制", "每階段達到指定目標，才核准下一階段的預算。"], "Churn": ["流失率", "每月退訂或停止使用的會員比例。"]};
+    (function initGlossary() {
+      const keys = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length);
+      const re = new RegExp('(^|[^A-Za-z0-9])(' + keys.map(k => k.replace(/[-]/g, '\\-')).join('|') + ')(?![A-Za-z0-9])');
+      const skip = 'script, style, button, summary, a, canvas, svg, .term, .verify-tag, .font-num, #glossary, header, footer, .nav-link';
+      document.querySelectorAll('main > section').forEach(sec => {
+        if (sec.id === 'glossary') return;
+        const seen = new Set();
+        const walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, {
+          acceptNode: n => (n.parentElement && !n.parentElement.closest(skip) && re.test(n.nodeValue)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+        });
+        const nodes = []; let n;
+        while ((n = walker.nextNode())) nodes.push(n);
+        nodes.forEach(node => {
+          let cur = node;
+          while (cur) {
+            const m = cur.nodeValue.match(re);
+            if (!m) break;
+            const term = m[2];
+            const start = m.index + m[1].length;
+            if (seen.has(term)) {
+              // look for other terms later in the same text node
+              const rest = cur.nodeValue.slice(start + term.length);
+              const m2 = rest.match(re);
+              if (!m2) break;
+              cur = cur.splitText(start + term.length);
+              continue;
+            }
+            seen.add(term);
+            const after = cur.splitText(start);
+            const remaining = after.splitText(term.length);
+            const span = document.createElement('span');
+            span.className = 'term'; span.tabIndex = 0; span.dataset.term = term;
+            span.textContent = term;
+            after.replaceWith(span);
+            cur = remaining;
+          }
+        });
+      });
+      const tip = document.createElement('div'); tip.id = 'term-tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+      function show(el) {
+        const g = GLOSSARY[el.dataset.term]; if (!g) return;
+        tip.innerHTML = '<strong>' + el.dataset.term + '｜' + g[0] + '</strong><br>' + g[1];
+        const r = el.getBoundingClientRect();
+        tip.classList.add('show');
+        const w = tip.offsetWidth, h = tip.offsetHeight;
+        let left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+        let top = r.top - h - 8; if (top < 70) top = r.bottom + 8;
+        tip.style.left = left + 'px'; tip.style.top = top + 'px';
+      }
+      function hide() { tip.classList.remove('show'); }
+      document.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('.term'); if (t) show(t); });
+      document.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('.term')) hide(); });
+      document.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('term')) show(e.target); });
+      document.addEventListener('focusout', hide);
+      document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.term'); if (t) { show(t); } else hide(); });
+      window.addEventListener('scroll', hide, { passive: true });
+    })();
 
     // =========================================================================
     // CJK Orphan Prevention: Never leave a single character on the last line
@@ -2485,7 +2597,7 @@
         }
       });
     }
-    preventCjkOrphans();
+    // CSS text wrapping preserves searchable and copyable text; do not mutate text nodes.
   </script>
-</body>
+<script>(()=>{'use strict';const $=id=>document.getElementById(id);const specs=[['members','初始會員',30000,0,10000000,1],['growth','每月新增會員',833,0,1000000,1],['plus','每月 Plus 新增轉換率 (%)',0.17,0,100,.01],['vip','每月 VIP 新增轉換率 (%)',0.05,0,100,.01],['churnP','Plus 月流失率 (%)',4.5,0,100,.1],['churnV','VIP 月流失率 (%)',4,0,100,.1],['gpP','Plus 每人月貢獻 (元)',230,0,299,1],['gpV','VIP 每人月貢獻 (元)',800,0,1490,1],['cann','定期購侵蝕率 (%)',65,0,100,1],['margin','產品增量毛利率 (%)',65,0,100,1],['scale','產品增量達成率 (%)',100,0,300,1],['setup','M0 初始投入 (萬元)',300,0,100000,1],['opex1','Y1 月固定營運成本 (萬元)',35,0,100000,.1],['opex2','Y2 月固定營運成本 (萬元)',49.1,0,100000,.1],['opex3','Y3 月固定營運成本 (萬元)',66.2,0,100000,.1],['discount','年折現率 (%)',8,0,100,.1]];let rows=[];const fmt=n=>n.toLocaleString('zh-TW',{maximumFractionDigits:1,minimumFractionDigits:1});$('v3-inputs').innerHTML=specs.map(([k,l,v,min,max,step])=>`<label class="block text-sm text-ocean">${l}<input id="v3-${k}" type="number" min="${min}" max="${max}" step="${step}" value="${v}" class="block w-full border border-hairline rounded-lg p-2 mt-1 bg-washi"></label>`).join('');function calc(){const a={};for(const [k,l,v,min,max] of specs){const el=$('v3-'+k);if(el.value===''||!Number.isFinite(+el.value)||+el.value<min||+el.value>max){$('v3-error').textContent='請檢查：'+l;rows=[];$('v3-export').disabled=true;for(const id of ['v3-kpis','v3-plot','v3-rows','v3-note'])$(id).textContent='';return;}a[k]=+el.value;}if(a.plus+a.vip>100){$('v3-error').textContent='合計轉換率不得超過 100%';rows=[];$('v3-export').disabled=true;for(const id of ['v3-kpis','v3-plot','v3-rows','v3-note'])$(id).textContent='';return;}$('v3-error').textContent='';$('v3-export').disabled=false;let p=0,v=0,c=-a.setup,npv=c,rev=0,spend=a.setup,low=c,be=null,monthly=null;rows=[[0,0,0,0,0,-a.setup,c]];for(let m=1;m<=36;m++){let y=Math.floor((m-1)/12),members=a.members+m*a.growth;if(m>=16){p*=1-a.churnP/100;v*=1-a.churnV/100;let pool=Math.max(0,members-p-v);p+=pool*a.plus/100;v+=pool*a.vip/100;}let prod=([309,994,1651][y]+[44,830,2020][y]*(1-a.cann/100)/.35)*a.scale/100/12,sub=(p*299+v*1490)/10000,gp=(p*a.gpP+v*a.gpV)/10000,op=a['opex'+(y+1)],net=prod*a.margin/100+gp-op;c+=net;rev+=prod+sub;spend+=op;npv+=net/Math.pow(1+a.discount/100,m/12);low=Math.min(low,c);if(monthly===null&&net>=0)monthly=m;if(c>=0&&be===null)be=m;rows.push([m,p,v,prod+sub,op,net,c]);}const items=[['增量營收',fmt(rev)+' 萬'],['累計現金流',fmt(c)+' 萬'],['NPV',fmt(npv)+' 萬'],['ROI（投入基礎）',spend?fmt(c/spend*100)+'%':'不適用'],['最高資金缺口',fmt(Math.max(0,-low))+' 萬'],['首次累計回本',be?'M'+be:'36 月內未達'],['首次單月不虧',monthly?'M'+monthly:'36 月內未達'],['M36 訂閱成本覆蓋',a.opex3?fmt((p*a.gpP+v*a.gpV)/10000/a.opex3*100)+'%':'不適用']];$('v3-kpis').innerHTML=items.map(([l,x])=>`<div class="border border-hairline rounded-xl p-3"><div class="text-xs text-muted">${l}</div><strong class="text-xl text-ocean">${x}</strong></div>`).join('');$('v3-rows').innerHTML=rows.map(r=>'<tr>'+r.map((n,i)=>`<td class="border-b p-2 text-right">${i<3?Math.round(n):fmt(n)}</td>`).join('')+'</tr>').join('');let lo=Math.min(0,...rows.map(r=>r[6])),hi=Math.max(0,...rows.map(r=>r[6])),Y=n=>180-(n-lo)/(hi-lo||1)*150;let pts=rows.map(r=>`${40+r[0]*15},${Y(r[6])}`).join(' ');$('v3-plot').innerHTML=`<svg viewBox="0 0 620 220" role="img" aria-label="逐月累計現金流曲線" style="width:100%;max-height:320px"><line x1="40" x2="580" y1="${Y(0)}" y2="${Y(0)}" stroke="#aaa" stroke-dasharray="4 4"/><polyline points="${pts}" fill="none" stroke="#1E6B7B" stroke-width="3"/><text x="40" y="210" font-size="12">M0</text><text x="550" y="210" font-size="12">M36</text><text x="40" y="15" font-size="12">累計現金流（萬元）</text><text x="580" y="${Math.max(15,Y(c)-8)}" text-anchor="end" font-size="12">${fmt(c)}</text></svg>`;$('v3-note').textContent='M36 預估 Plus '+Math.round(p)+' 人、VIP '+Math.round(v)+' 人。首次回本不代表後續月份持續獲利。預設成本分配及轉換率為探索假設，並非原報告逐月數據。';} $('v3-inputs').addEventListener('input',calc);$('v3-reset').onclick=()=>{specs.forEach(([k,l,v])=>$('v3-'+k).value=v);calc();};$('v3-export').onclick=()=>{if(!rows.length)return;const csv='\ufeff月份,Plus,VIP,增量營收(萬元),營運成本(萬元),淨流量(萬元),累計(萬元)\n'+rows.map(r=>r.map(n=>n.toFixed(2)).join(',')).join('\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='HiQ_36month.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};const ev=[['LINE 滲透率 93%','尼爾森 2025 LINE 調查','樣本、年份、母體'],['專業信任 80.3%／AI 18%','好食課 2026 保健調查','不同問題不可直接當同一信任尺度'],['AI 付費意願','公平會 2026 生成式 AI 調查','原始問卷與分母'],['訂閱流失率','Focus Digital 2026 / Recharge','產業、期間、留存定義'],['73 篇文獻／12 筆人體研究','內部白皮書 v5.0','研發核對 DOI、全文與產品關聯'],['會員數、毛利及侵蝕率','內部 CRM / ERP','財務與會員部門簽核'],['個資及營養師服務','全國法規資料庫','法務確認服務邊界、同意及資料流程']];$('v3-evidence').innerHTML=ev.map(r=>`<tr><td class="p-3 border-b">${r[0]}</td><td class="p-3 border-b">${r[1]}</td><td class="p-3 border-b">待查證｜${r[2]}</td></tr>`).join('');calc();})();</script></body>
 </html>
