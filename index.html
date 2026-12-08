@@ -10,7 +10,7 @@
 <!-- Google Fonts: Executive Japanese-Minimalist TC Stack (Noto Serif TC + Noto Sans TC + Inter) -->
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Noto+Serif+TC:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Noto+Serif+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <!-- Chart.js & Annotation Plugin -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
@@ -37,9 +37,9 @@
           },
           fontFamily: {
             serif: ['"Noto Serif TC"', 'serif'],
-            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
-            num: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
-            editorial: ['"Inter"', '"Noto Serif TC"', 'serif'],
+            sans: ['"Manrope"', '"Noto Sans TC"', 'sans-serif'],
+            num: ['"Manrope"', '"Noto Sans TC"', 'sans-serif'],
+            editorial: ['"Manrope"', '"Noto Serif TC"', 'serif'],
           },
           boxShadow: {
             card: '0 2px 16px -2px rgba(20, 54, 66, 0.05), 0 1px 3px rgba(20, 54, 66, 0.03)',
@@ -53,7 +53,7 @@
     body {
       background-color: #F7F5F0;
       color: #222426;
-      font-family: "Inter", "Noto Sans TC", sans-serif;
+      font-family: "Manrope", "Noto Sans TC", sans-serif;
       font-weight: 400;
       font-size: 15px;
       letter-spacing: 0.015em;
@@ -100,13 +100,13 @@
 
     /* Crisp Executive Eyebrow Labels */
     .uppercase {
-      font-family: "Inter", "Noto Sans TC", sans-serif;
+      font-family: "Manrope", "Noto Sans TC", sans-serif;
       letter-spacing: 0.14em;
     }
 
     /* Authoritative Financial Numerals */
     .font-num {
-      font-family: "Inter", "Noto Sans TC", sans-serif;
+      font-family: "Manrope", "Noto Sans TC", sans-serif;
       font-weight: 600;
       letter-spacing: -0.025em;
       font-variant-numeric: tabular-nums;
@@ -238,7 +238,7 @@
 
     /* Glossary tooltips */
     .term { border-bottom: 1px dashed #1E6B7B; cursor: help; white-space: nowrap; }
-    .term::after { content: 'i'; display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; margin-left: 2px; border-radius: 9999px; background: rgba(30, 107, 123, 0.14); color: #1E6B7B; font: 700 9px/1 "Inter", sans-serif; font-style: italic; vertical-align: 0.35em; }
+    .term::after { content: 'i'; display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; margin-left: 2px; border-radius: 9999px; background: rgba(30, 107, 123, 0.14); color: #1E6B7B; font: 700 9px/1 "Manrope", sans-serif; font-style: italic; vertical-align: 0.35em; }
     :is(.bg-ocean, .bg-sage, .bg-kelp, .bg-oceanLight, .text-white) .term { border-bottom-color: rgba(255,255,255,0.6); }
     :is(.bg-ocean, .bg-sage, .bg-kelp, .bg-oceanLight, .text-white) .term::after { background: rgba(255,255,255,0.22); color: #FFFFFF; }
     #term-tip { position: fixed; z-index: 60; max-width: 260px; padding: 10px 12px; border-radius: 10px; background: #143642; color: #FFFFFF; font-size: 12px; line-height: 1.6; box-shadow: 0 10px 30px -8px rgba(20,54,66,0.4); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity 0.15s, transform 0.15s; }
@@ -284,7 +284,24 @@
       background-color: #143642;
       color: #FFFFFF;
     }
-  </style>
+  
+/* V3.2 editorial typography */
+:root { --type-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; --type-display: "Noto Serif TC", "Songti TC", "PMingLiU", serif; --type-number: "Manrope", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+body { font-family: var(--type-body); font-size: 15px; line-height: 1.85; letter-spacing: .035em; font-feature-settings: normal; }
+h1.font-serif, h2.font-serif, h3.font-serif, h4.font-serif { font-family: var(--type-display) !important; font-feature-settings: normal; }
+h1.font-serif { font-weight: 600 !important; letter-spacing: .055em; line-height: 1.48; }
+h2.font-serif { letter-spacing: .045em; line-height: 1.5; }
+h3.font-serif, h4.font-serif { letter-spacing: .035em; line-height: 1.55; }
+.font-num, .tabular-nums, td.text-right, #v3-kpis strong, #v3-rows td, input[type=number] { font-family: var(--type-number); font-variant-numeric: tabular-nums lining-nums; }
+.font-num { letter-spacing: -.035em; font-weight: 700; }
+.uppercase { font-family: var(--type-number); letter-spacing: .12em; }
+nav, button, summary, label, input { font-family: var(--type-body); }
+table th { font-weight: 600; letter-spacing: .045em; } table td { line-height: 1.75; }
+#v3-plot svg { font-family: var(--type-number); }
+@media (max-width: 639px) { body { font-size: 14px; letter-spacing: .02em; } h1.font-serif { letter-spacing: .025em; } }
+@media print { body { font-size: 12px; line-height: 1.65; } }
+
+</style>
 <style>canvas[hidden] { display:none !important; }</style></head>
 <body class="selection:bg-ocean selection:text-white">
 <!-- Sticky Navigation Bar -->
@@ -1868,7 +1885,9 @@
     }
     if (window.Chart) {
     // Global Chart.js Defaults
-    Chart.defaults.font.family = '"Inter", "Noto Sans TC", sans-serif';
+    Chart.defaults.font.family = '"Manrope", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    Chart.defaults.font.weight = "500";
+    Chart.defaults.font.size = 12;
     Chart.defaults.color = '#646A70';
     Chart.defaults.plugins.tooltip.backgroundColor = '#143642';
     Chart.defaults.plugins.tooltip.padding = 12;
@@ -2173,7 +2192,7 @@
               {
                 label: '24 個月折現邊際毛利 LTV (NT$)',
                 data: [2860, 4894, 21112, 3106, 14221, 11689, 35506],
-                backgroundColor: ['#8A8D91', '#1E6B7B', '#1E6B7B', '#52A37E', '#143642', '#52A37E', '#143642'],
+                backgroundColor: '#143642',
                 borderRadius: 6
               }
             ]
@@ -2200,7 +2219,7 @@
             datasets: [{
               label: 'LTV / CAC 倍數',
               data: [1.59, 2.97, 9.60, 3.27, 6.46, 7.79, 12.68],
-              backgroundColor: ['#8A8D91', '#1E6B7B', '#1E6B7B', '#52A37E', '#143642', '#52A37E', '#143642'],
+              backgroundColor: '#1E6B7B',
               borderRadius: 6,
               barThickness: 26
             }]
@@ -2599,5 +2618,12 @@
     }
     // CSS text wrapping preserves searchable and copyable text; do not mutate text nodes.
   </script>
-<script>(()=>{'use strict';const $=id=>document.getElementById(id);const specs=[['members','初始會員',30000,0,10000000,1],['growth','每月新增會員',833,0,1000000,1],['plus','每月 Plus 新增轉換率 (%)',0.17,0,100,.01],['vip','每月 VIP 新增轉換率 (%)',0.05,0,100,.01],['churnP','Plus 月流失率 (%)',4.5,0,100,.1],['churnV','VIP 月流失率 (%)',4,0,100,.1],['gpP','Plus 每人月貢獻 (元)',230,0,299,1],['gpV','VIP 每人月貢獻 (元)',800,0,1490,1],['cann','定期購侵蝕率 (%)',65,0,100,1],['margin','產品增量毛利率 (%)',65,0,100,1],['scale','產品增量達成率 (%)',100,0,300,1],['setup','M0 初始投入 (萬元)',300,0,100000,1],['opex1','Y1 月固定營運成本 (萬元)',35,0,100000,.1],['opex2','Y2 月固定營運成本 (萬元)',49.1,0,100000,.1],['opex3','Y3 月固定營運成本 (萬元)',66.2,0,100000,.1],['discount','年折現率 (%)',8,0,100,.1]];let rows=[];const fmt=n=>n.toLocaleString('zh-TW',{maximumFractionDigits:1,minimumFractionDigits:1});$('v3-inputs').innerHTML=specs.map(([k,l,v,min,max,step])=>`<label class="block text-sm text-ocean">${l}<input id="v3-${k}" type="number" min="${min}" max="${max}" step="${step}" value="${v}" class="block w-full border border-hairline rounded-lg p-2 mt-1 bg-washi"></label>`).join('');function calc(){const a={};for(const [k,l,v,min,max] of specs){const el=$('v3-'+k);if(el.value===''||!Number.isFinite(+el.value)||+el.value<min||+el.value>max){$('v3-error').textContent='請檢查：'+l;rows=[];$('v3-export').disabled=true;for(const id of ['v3-kpis','v3-plot','v3-rows','v3-note'])$(id).textContent='';return;}a[k]=+el.value;}if(a.plus+a.vip>100){$('v3-error').textContent='合計轉換率不得超過 100%';rows=[];$('v3-export').disabled=true;for(const id of ['v3-kpis','v3-plot','v3-rows','v3-note'])$(id).textContent='';return;}$('v3-error').textContent='';$('v3-export').disabled=false;let p=0,v=0,c=-a.setup,npv=c,rev=0,spend=a.setup,low=c,be=null,monthly=null;rows=[[0,0,0,0,0,-a.setup,c]];for(let m=1;m<=36;m++){let y=Math.floor((m-1)/12),members=a.members+m*a.growth;if(m>=16){p*=1-a.churnP/100;v*=1-a.churnV/100;let pool=Math.max(0,members-p-v);p+=pool*a.plus/100;v+=pool*a.vip/100;}let prod=([309,994,1651][y]+[44,830,2020][y]*(1-a.cann/100)/.35)*a.scale/100/12,sub=(p*299+v*1490)/10000,gp=(p*a.gpP+v*a.gpV)/10000,op=a['opex'+(y+1)],net=prod*a.margin/100+gp-op;c+=net;rev+=prod+sub;spend+=op;npv+=net/Math.pow(1+a.discount/100,m/12);low=Math.min(low,c);if(monthly===null&&net>=0)monthly=m;if(c>=0&&be===null)be=m;rows.push([m,p,v,prod+sub,op,net,c]);}const items=[['增量營收',fmt(rev)+' 萬'],['累計現金流',fmt(c)+' 萬'],['NPV',fmt(npv)+' 萬'],['ROI（投入基礎）',spend?fmt(c/spend*100)+'%':'不適用'],['最高資金缺口',fmt(Math.max(0,-low))+' 萬'],['首次累計回本',be?'M'+be:'36 月內未達'],['首次單月不虧',monthly?'M'+monthly:'36 月內未達'],['M36 訂閱成本覆蓋',a.opex3?fmt((p*a.gpP+v*a.gpV)/10000/a.opex3*100)+'%':'不適用']];$('v3-kpis').innerHTML=items.map(([l,x])=>`<div class="border border-hairline rounded-xl p-3"><div class="text-xs text-muted">${l}</div><strong class="text-xl text-ocean">${x}</strong></div>`).join('');$('v3-rows').innerHTML=rows.map(r=>'<tr>'+r.map((n,i)=>`<td class="border-b p-2 text-right">${i<3?Math.round(n):fmt(n)}</td>`).join('')+'</tr>').join('');let lo=Math.min(0,...rows.map(r=>r[6])),hi=Math.max(0,...rows.map(r=>r[6])),Y=n=>180-(n-lo)/(hi-lo||1)*150;let pts=rows.map(r=>`${40+r[0]*15},${Y(r[6])}`).join(' ');$('v3-plot').innerHTML=`<svg viewBox="0 0 620 220" role="img" aria-label="逐月累計現金流曲線" style="width:100%;max-height:320px"><line x1="40" x2="580" y1="${Y(0)}" y2="${Y(0)}" stroke="#aaa" stroke-dasharray="4 4"/><polyline points="${pts}" fill="none" stroke="#1E6B7B" stroke-width="3"/><text x="40" y="210" font-size="12">M0</text><text x="550" y="210" font-size="12">M36</text><text x="40" y="15" font-size="12">累計現金流（萬元）</text><text x="580" y="${Math.max(15,Y(c)-8)}" text-anchor="end" font-size="12">${fmt(c)}</text></svg>`;$('v3-note').textContent='M36 預估 Plus '+Math.round(p)+' 人、VIP '+Math.round(v)+' 人。首次回本不代表後續月份持續獲利。預設成本分配及轉換率為探索假設，並非原報告逐月數據。';} $('v3-inputs').addEventListener('input',calc);$('v3-reset').onclick=()=>{specs.forEach(([k,l,v])=>$('v3-'+k).value=v);calc();};$('v3-export').onclick=()=>{if(!rows.length)return;const csv='\ufeff月份,Plus,VIP,增量營收(萬元),營運成本(萬元),淨流量(萬元),累計(萬元)\n'+rows.map(r=>r.map(n=>n.toFixed(2)).join(',')).join('\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='HiQ_36month.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};const ev=[['LINE 滲透率 93%','尼爾森 2025 LINE 調查','樣本、年份、母體'],['專業信任 80.3%／AI 18%','好食課 2026 保健調查','不同問題不可直接當同一信任尺度'],['AI 付費意願','公平會 2026 生成式 AI 調查','原始問卷與分母'],['訂閱流失率','Focus Digital 2026 / Recharge','產業、期間、留存定義'],['73 篇文獻／12 筆人體研究','內部白皮書 v5.0','研發核對 DOI、全文與產品關聯'],['會員數、毛利及侵蝕率','內部 CRM / ERP','財務與會員部門簽核'],['個資及營養師服務','全國法規資料庫','法務確認服務邊界、同意及資料流程']];$('v3-evidence').innerHTML=ev.map(r=>`<tr><td class="p-3 border-b">${r[0]}</td><td class="p-3 border-b">${r[1]}</td><td class="p-3 border-b">待查證｜${r[2]}</td></tr>`).join('');calc();})();</script></body>
+<script>(()=>{'use strict';const $=id=>document.getElementById(id);const specs=[['members','初始會員',30000,0,10000000,1],['growth','每月新增會員',833,0,1000000,1],['plus','每月 Plus 新增轉換率 (%)',0.17,0,100,.01],['vip','每月 VIP 新增轉換率 (%)',0.05,0,100,.01],['churnP','Plus 月流失率 (%)',4.5,0,100,.1],['churnV','VIP 月流失率 (%)',4,0,100,.1],['gpP','Plus 每人月貢獻 (元)',230,0,299,1],['gpV','VIP 每人月貢獻 (元)',800,0,1490,1],['cann','定期購侵蝕率 (%)',65,0,100,1],['margin','產品增量毛利率 (%)',65,0,100,1],['scale','產品增量達成率 (%)',100,0,300,1],['setup','M0 初始投入 (萬元)',300,0,100000,1],['opex1','Y1 月固定營運成本 (萬元)',35,0,100000,.1],['opex2','Y2 月固定營運成本 (萬元)',49.1,0,100000,.1],['opex3','Y3 月固定營運成本 (萬元)',66.2,0,100000,.1],['discount','年折現率 (%)',8,0,100,.1]];let rows=[];const fmt=n=>n.toLocaleString('zh-TW',{maximumFractionDigits:1,minimumFractionDigits:1});$('v3-inputs').innerHTML=specs.map(([k,l,v,min,max,step])=>`<label class="block text-sm text-ocean">${l}<input id="v3-${k}" type="number" min="${min}" max="${max}" step="${step}" value="${v}" class="block w-full border border-hairline rounded-lg p-2 mt-1 bg-washi"></label>`).join('');function calc(){const a={};for(const [k,l,v,min,max] of specs){const el=$('v3-'+k);if(el.value===''||!Number.isFinite(+el.value)||+el.value<min||+el.value>max){$('v3-error').textContent='請檢查：'+l;rows=[];$('v3-export').disabled=true;for(const id of ['v3-kpis','v3-plot','v3-rows','v3-note'])$(id).textContent='';return;}a[k]=+el.value;}if(a.plus+a.vip>100){$('v3-error').textContent='合計轉換率不得超過 100%';rows=[];$('v3-export').disabled=true;for(const id of ['v3-kpis','v3-plot','v3-rows','v3-note'])$(id).textContent='';return;}$('v3-error').textContent='';$('v3-export').disabled=false;let p=0,v=0,c=-a.setup,npv=c,rev=0,spend=a.setup,low=c,be=null,monthly=null;rows=[[0,0,0,0,0,-a.setup,c]];for(let m=1;m<=36;m++){let y=Math.floor((m-1)/12),members=a.members+m*a.growth;if(m>=16){p*=1-a.churnP/100;v*=1-a.churnV/100;let pool=Math.max(0,members-p-v);p+=pool*a.plus/100;v+=pool*a.vip/100;}let prod=([309,994,1651][y]+[44,830,2020][y]*(1-a.cann/100)/.35)*a.scale/100/12,sub=(p*299+v*1490)/10000,gp=(p*a.gpP+v*a.gpV)/10000,op=a['opex'+(y+1)],net=prod*a.margin/100+gp-op;c+=net;rev+=prod+sub;spend+=op;npv+=net/Math.pow(1+a.discount/100,m/12);low=Math.min(low,c);if(monthly===null&&net>=0)monthly=m;if(c>=0&&be===null)be=m;rows.push([m,p,v,prod+sub,op,net,c]);}const items=[['增量營收',fmt(rev)+' 萬'],['累計現金流',fmt(c)+' 萬'],['NPV',fmt(npv)+' 萬'],['ROI（投入基礎）',spend?fmt(c/spend*100)+'%':'不適用'],['最高資金缺口',fmt(Math.max(0,-low))+' 萬'],['首次累計回本',be?'M'+be:'36 月內未達'],['首次單月不虧',monthly?'M'+monthly:'36 月內未達'],['M36 訂閱成本覆蓋',a.opex3?fmt((p*a.gpP+v*a.gpV)/10000/a.opex3*100)+'%':'不適用']];$('v3-kpis').innerHTML=items.map(([l,x])=>`<div class="border border-hairline rounded-xl p-3"><div class="text-xs text-muted">${l}</div><strong class="text-xl text-ocean">${x}</strong></div>`).join('');$('v3-rows').innerHTML=rows.map(r=>'<tr>'+r.map((n,i)=>`<td class="border-b p-2 text-right">${i<3?Math.round(n):fmt(n)}</td>`).join('')+'</tr>').join('');let lo=Math.min(0,...rows.map(r=>r[6])),hi=Math.max(0,...rows.map(r=>r[6])),Y=n=>180-(n-lo)/(hi-lo||1)*150;let pts=rows.map(r=>`${40+r[0]*15},${Y(r[6])}`).join(' ');$('v3-plot').innerHTML=`<svg viewBox="0 0 620 220" role="img" aria-label="逐月累計現金流曲線" style="width:100%;max-height:320px"><line x1="40" x2="580" y1="${Y(0)}" y2="${Y(0)}" stroke="#aaa" stroke-dasharray="4 4"/><polyline points="${pts}" fill="none" stroke="#1E6B7B" stroke-width="3"/><text x="40" y="210" font-size="12">M0</text><text x="550" y="210" font-size="12">M36</text><text x="40" y="15" font-size="12">累計現金流（萬元）</text><text x="580" y="${Math.max(15,Y(c)-8)}" text-anchor="end" font-size="12">${fmt(c)}</text></svg>`;$('v3-note').textContent='M36 預估 Plus '+Math.round(p)+' 人、VIP '+Math.round(v)+' 人。首次回本不代表後續月份持續獲利。預設成本分配及轉換率為探索假設，並非原報告逐月數據。';} $('v3-inputs').addEventListener('input',calc);$('v3-reset').onclick=()=>{specs.forEach(([k,l,v])=>$('v3-'+k).value=v);calc();};$('v3-export').onclick=()=>{if(!rows.length)return;const csv='\ufeff月份,Plus,VIP,增量營收(萬元),營運成本(萬元),淨流量(萬元),累計(萬元)\n'+rows.map(r=>r.map(n=>n.toFixed(2)).join(',')).join('\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='HiQ_36month.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};const ev=[['LINE 滲透率 93%','尼爾森 2025 LINE 調查','樣本、年份、母體'],['專業信任 80.3%／AI 18%','好食課 2026 保健調查','不同問題不可直接當同一信任尺度'],['AI 付費意願','公平會 2026 生成式 AI 調查','原始問卷與分母'],['訂閱流失率','Focus Digital 2026 / Recharge','產業、期間、留存定義'],['73 篇文獻／12 筆人體研究','內部白皮書 v5.0','研發核對 DOI、全文與產品關聯'],['會員數、毛利及侵蝕率','內部 CRM / ERP','財務與會員部門簽核'],['個資及營養師服務','全國法規資料庫','法務確認服務邊界、同意及資料流程']];$('v3-evidence').innerHTML=ev.map(r=>`<tr><td class="p-3 border-b">${r[0]}</td><td class="p-3 border-b">${r[1]}</td><td class="p-3 border-b">待查證｜${r[2]}</td></tr>`).join('');calc();})();</script><script>
+// Canvas text must be redrawn once asynchronous web fonts are ready.
+if (document.fonts && window.Chart) {
+  Promise.allSettled([document.fonts.load('500 12px Manrope'), document.fonts.load('500 12px "Noto Sans TC"', '會員價值獲客成本')]).then(() => document.fonts.ready).then(() => {
+    document.querySelectorAll('canvas').forEach(canvas => { const chart = Chart.getChart(canvas); if (chart) chart.update('none'); });
+  });
+}
+</script></body>
 </html>
