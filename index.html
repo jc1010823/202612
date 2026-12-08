@@ -3230,6 +3230,16 @@
         });
       });
     }
+
+    // Ensure visitors always start at the very top when opening the page without an explicit anchor
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    window.addEventListener('load', () => {
+      if (!window.location.hash) {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
+    });
   </script>
 </body>
 </html>
